@@ -227,8 +227,8 @@ Provides a shared lifecycle orchestrator, a rule-guided merge skill, two coding/
 
 | Skill | Description |
 |-------|-------------|
-| `/implement` / `$implement-lifecycle:implement` | Lean orchestrator — lifecycle of plan → implement → PR → code review loop → parallel verify + docs review → inline merge. Accepts `#issue`, PR number, or freeform task. Supports trailing instructions like "just review" or "skip planning". |
-| `/merge-pr <pr-number>` / `$implement-lifecycle:merge-pr <pr-number>` | Inline Phase 6 / standalone merge following the target project's rules, guarding `Verified-Head` / `--match-head-commit`, and updating linked issues. |
+| `/implement` / `$implement-lifecycle:implement` | Lean orchestrator — lifecycle of plan → implement → PR → code review loop → parallel verify + docs review → inline merge. Accepts `#issue`, a Docket task key (`DKT-12`), PR number, or freeform task. Supports trailing instructions like "just review" or "skip planning". |
+| `/merge-pr <pr-number>` / `$implement-lifecycle:merge-pr <pr-number>` | Inline Phase 6 / standalone merge following the target project's rules, guarding `Verified-Head` / `--match-head-commit`, and updating linked issues or Docket tasks. |
 
 **Delegated worker roles** (invoked by the orchestrator, not directly):
 
@@ -250,6 +250,8 @@ The orchestrator spawns fresh generic isolated children for each new role while 
 The PR and delegation prompts carry the run state. Writers run affected automated checks in the owning repository. The candidate merge commit gets each required check once in its required environment. Corrections use focused checks and isolated failure diagnosis. The first runnable integration slice exercises a real user interaction. Phase 5 skips live verification when the change has no live surface. Otherwise the verifier reports its verdict and tested commit. Phase 6 runs `merge-pr` inline under the project's rules. The ledger reports elapsed time from observed milestones and identifies external waits.
 
 Enforced target-repository constraints bind policy over bundled fallbacks. Optional OpenAI `agents/openai.yaml` metadata supplies Codex presentation and invocation policy (no custom Pi agent templates). Skill instructions are bounded to `34 KB` total across all 7 skills (`11.5 KB` for `implement`) enforced by `validate-all.sh`; rare-path guidance lives in skill-local `references/` files. Reviewers return findings cleanly (`Action Required`, `Recommended`, `Minor`, `Summary`) and post nothing themselves; the orchestrator publishes one consolidated comment per code-review round with referee reasoning collapsed under `<details>`. PR descriptions, review comments, verification evidence, and run ledgers keep only actionable summaries visible and collapse detail under `<details>`. Verification flags claimed changes absent from the diff so the orchestrator corrects them before merge.
+
+A Docket task can stand in for a GitHub issue. With the Docket MCP tools connected, `/implement DKT-12` reads the task as the spec, claims it, refuses while a blocking task is open, and passes the body to the implementer inline. It posts PR progress as task comments, opens owner requests as Docket tasks that block the target, and on merge delivers the task: to review when a human created it, done when an agent did (`references/docket-task.md`).
 
 Codex CLI 0.145.0 note: full lifecycle delegation works in a standard Codex session; headless `codex exec --ephemeral` sessions fail to initialize spawned subagents.
 

@@ -3,7 +3,7 @@ name: implement-code
 description: "Delegated implement-lifecycle worker: plan, test, implement, open a PR, and address review findings in continuation mode."
 license: MIT
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   tags: ["implement", "code", "pr", "subagent"]
   author: benjamcalvin
   opencode/autoinvoke: false
@@ -11,7 +11,7 @@ metadata:
 
 # Implement
 
-Implement the task supplied by the orchestrator (use the delegation prompt if `$ARGUMENTS` is literal). First token is issue number, or `0` if none.
+Implement the task supplied by the orchestrator (use the delegation prompt if `$ARGUMENTS` is literal). First token is the issue number, a Docket task key (link it like an issue: `Closes DKT-12`), or `0`.
 
 ```text
 $ARGUMENTS
