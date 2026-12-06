@@ -11,7 +11,7 @@ metadata:
 
 # Implement
 
-Implement the task supplied by the orchestrator (use the delegation prompt if `$ARGUMENTS` is literal). First token is the issue number, a Docket task key (link it like an issue: `Closes DKT-12`), or `0`.
+Implement the task supplied by the orchestrator (use the delegation prompt if `$ARGUMENTS` is literal). First token is the issue number, a Docket task key (link it like an issue: `Closes DKT-12` / `Part of DKT-12`), or `0`.
 
 ```text
 $ARGUMENTS
