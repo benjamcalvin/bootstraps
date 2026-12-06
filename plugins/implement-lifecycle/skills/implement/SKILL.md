@@ -6,7 +6,7 @@ description: >-
   Triggers: /implement, $implement-lifecycle:implement, implement this, build this feature
 license: MIT
 metadata:
-  version: "4.5.0"
+  version: "4.5.1"
   tags: ["implement", "lifecycle", "review", "tdd"]
   author: benjamcalvin
 ---
