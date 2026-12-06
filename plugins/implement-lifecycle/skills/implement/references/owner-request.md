@@ -1,6 +1,6 @@
 # Owner requests
 
-When work needs a decision or an action only the owner can take, open one owner-request issue for the blocked target. The owner answers there, and a later run resumes from it.
+When work needs a decision or an action only the owner can take, open one owner-request issue for the blocked target. The owner answers there, and a later run resumes from it. For a Docket task target, the request is a Docket task: `docket-task.md` § Owner requests says how to open and resume it, and the format below still applies.
 
 **Before opening.** Do every step you can run yourself. The request holds only what needs the owner: decisions, credentials, physical access, approvals, and paid or irreversible actions. Collect every open decision and action for the target into one request; never drip-feed them.
 

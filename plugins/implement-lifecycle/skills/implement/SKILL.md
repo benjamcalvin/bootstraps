@@ -6,7 +6,7 @@ description: >-
   Triggers: /implement, $implement-lifecycle:implement, implement this, build this feature
 license: MIT
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
   tags: ["implement", "lifecycle", "review", "tdd"]
   author: benjamcalvin
 ---
@@ -46,11 +46,11 @@ Read only your harness adapter once at start (`references/adapter-claude.md`, `r
 
 ### Entry Point
 
-Resume a target's pending owner request first. Leading token: `#N` → issue criteria; bare number → `gh pr view <n> --json number,title,state`; else freeform. Modifiers: *(none)* → full lifecycle (Phases 1–6, or 4–6 on PR); `"just review"` / `"review only"` → classify + Step A/C + ledger; `"address the review feedback"` → addresser + ledger; `"review and address"` → Phase 4 + ledger; `"skip planning"` / `"just implement"` → pass to `implement-code`.
+Resume a target's pending owner request first. Leading token: `#N` → issue criteria; Docket `KEY-N` → `references/docket-task.md`; bare number → `gh pr view <n> --json number,title,state`; else freeform. Modifiers: *(none)* → full lifecycle (Phases 1–6, or 4–6 on PR); `"just review"` / `"review only"` → classify + Step A/C + ledger; `"address the review feedback"` → addresser + ledger; `"review and address"` → Phase 4 + ledger; `"skip planning"` / `"just implement"` → pass to `implement-code`.
 
 ### Phase 1–3: Implement & Create PR
 
-**Never edit code or docs.** Delegate `implement-code`: `Payload: <issue-number-or-0> <task, criteria, instructions>`. In every writer prompt, including corrections, name the repo, affected checks and when its full gate is due. For multi-PR work, identify the first usable result. Name a real integration interaction for the first runnable slice. Keep the PR number and author handle. If from an issue, comment: `## In Progress` / `Implementation PR created: #<pr-number> — <PR title>`.
+Delegate `implement-code`: `Payload: <issue-number-or-0> <task, criteria, instructions>`. In every writer prompt, including corrections, name the repo, affected checks and when its full gate is due. For multi-PR work, identify the first usable result. Name a real integration interaction for the first runnable slice. Keep the PR number and author handle. If from an issue, comment: `## In Progress` / `Implementation PR created: #<pr-number> — <PR title>`.
 
 ### Risk & Complexity
 
@@ -70,7 +70,7 @@ Rebase on base branch only when entering at Phase 4 or conflicting (`gh pr view`
 
 #### Step A: Invoke Reviewers
 
-By default, spawn **1 `review-general` child** (`Payload: Review PR #<pr-number>, round <N>[, delta <prev>..<head>][ — <focus or surface slice>]`). Only when the surface area is very large or `High` risk/complexity, spawn **2–3 parallel `review-general` children**, assigning each a distinct subsystem slice or risk focus in its prompt (**max 3 reviewers total**). Reviewers are read-only and never post to GitHub or run suites. For Low changes confined to docs, skill wording or tests, assign docs accuracy and links to the same reviewer. Honor any required independent docs review. Continue only reviewers with accepted `Action Required` findings for Round 2 on `<prev>..<head>`. Follow-up reviewers judge only that range.
+By default, spawn **1 `review-general` child** (`Payload: Review PR #<pr-number>, round <N>[, delta <prev>..<head>][ — <focus or surface slice>]`). Only when the surface area is very large or `High` risk/complexity, spawn **2–3 parallel `review-general` children**, assigning each a distinct subsystem slice or risk focus in its prompt. Reviewers are read-only and never post to GitHub or run suites. For Low changes confined to docs, skill wording or tests, assign docs accuracy and links to the same reviewer. Honor any required independent docs review. Continue only reviewers with accepted `Action Required` findings for Round 2 on `<prev>..<head>`. Follow-up reviewers judge only that range.
 
 #### Step B: Referee Evaluation
 

@@ -4,7 +4,7 @@ description: "Merge a verified PR following the target project's rules and post 
 argument-hint: <pr-number>
 license: MIT
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
   tags: ["merge", "pr", "issues"]
   author: benjamcalvin
 ---
@@ -39,4 +39,4 @@ gh pr merge <pr-number> <merge-method-flag> <optional-delete-branch-flag> --matc
 
 ## Step 3: Update Linked Issues & Report
 
-When PR title or body references `#N`, read `references/issue-updates.md` and comment on linked issues. Report `## Merge Complete` with PR number, title, base branch, linked issues, and summary. Consult the user on flaky CI, open blockers, or ambiguous policy.
+When PR title or body references `#N` or a Docket key, read `references/issue-updates.md` and comment on linked issues. Report `## Merge Complete` with PR number, title, base branch, linked issues, and summary. Consult the user on flaky CI, open blockers, or ambiguous policy.
