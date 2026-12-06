@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `implement-lifecycle` 4.5.1 fixes how a run drives a Docket task:
+  - A review-only or address-only run that entered on a task in `review` releases it as `review`, so the task stays in the owner's review queue. Tasks that entered `open` or `in_progress` still release as `open`.
+  - Claims pass `lease_minutes: 240`. The orchestrator re-claims at each phase boundary and immediately before merge, and stops and reports when a re-claim shows another holder.
+  - The "already handled" owner-request path continues from Entry step 3 instead of matching the request again.
+  - Any terminal path that doesn't merge (verify fails, merge is blocked, the PR is closed) releases `waiting` when an owner action is owed, and `open` otherwise.
+  - `merge-pr` claims a task it doesn't hold before releasing it. When another actor holds the task, it posts the comment and leaves the status alone.
+  - The `implement-code` payload names exactly what it carries: the task body and the owner's answers.
+  - Parking posts one comment on the task: the `release_task` comment carries `Blocked on <request key>`.
 - `implement-lifecycle` 4.5.0 accepts a Docket task key (`/implement DKT-12`) in place of a GitHub issue. A new `references/docket-task.md`, loaded only for such a target, covers how the run uses the task:
   - It reads the task through the Docket MCP tools as the spec, and stops when they are missing.
   - It refuses while a `blocked_by` task is open, claims the task with a renewable lease, and passes the body to `implement-code` inline.

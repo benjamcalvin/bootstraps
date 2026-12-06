@@ -37,6 +37,8 @@ If this PR delivers the last remaining item of a `Part of #N` issue (every crite
 
 A Docket key (`<KEY>-<n>`) in a `Closes` or `Part of` line is a task, not an issue. Use the Docket MCP tools. If they are not connected, name each key in the merge report as not updated.
 
+Before any `release_task`, check the holder in `get_task`. When this actor doesn't hold the task (a standalone `/merge-pr`, or a run entered by PR number), `claim_task` it first. When another actor holds it, post the comment, leave the status alone, and name the holder in the merge report.
+
 - **Closing reference:**
   - Post the `Delivered` comment with `comment_on_task` (kind `result`).
   - Then call `release_task`. Choose status `review` when a human created the task, so the human approves it. Choose `done` only when an agent created it. The creator is in `get_task`.
