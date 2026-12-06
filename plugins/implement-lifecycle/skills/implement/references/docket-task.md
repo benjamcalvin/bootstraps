@@ -13,7 +13,7 @@ Use the Docket MCP tools (`get_context`, `get_task`, `claim_task`, `comment_on_t
    - `done` or `canceled`: report it and stop.
    - `review`: report it and stop, unless the prompt asks to review or address an existing PR.
    - `waiting` with no owner request: report the open question from its comments and stop.
-5. **Claim.** `claim_task <KEY>` with `lease_minutes: 240`. Re-claim the same way at each phase boundary (Phases 1–6 in `SKILL.md`) and immediately before running `merge-pr`. A re-claim by the holder renews the lease. If any claim or re-claim shows another holder, report the holder and stop the run without releasing the task.
+5. **Claim.** `claim_task <KEY>` with `lease_minutes: 240`. Re-claim the same way before Phase 4, before each review round, before each addresser run, before Phase 5, and before Phase 6 (merge). A run started with a modifier re-claims at whichever of these points it reaches. A re-claim by the holder renews the lease. If any claim or re-claim shows another holder, report the holder and stop the run without releasing the task.
 6. Read the parent project's body when the task body leans on it (`Project: <KEY>`). Read each linked task the body names.
 
 ## Delegation
@@ -39,7 +39,7 @@ The format, the rules for what goes in a request and the waiting rules are in `o
 - No `needs-owner` label: the assignee and the `blocks` link carry that meaning.
 - The `When done` line replaces the issue version. It asks the owner to comment the answers on the request, complete it, and rerun `/implement <KEY>`.
 - Post `Blocked on <request key>` on the PR when one exists.
-- Keep working on what doesn't depend on the answer, per "While waiting". When the run parks or ends, `release_task <KEY>` with status `waiting` and comment `Blocked on <request key>`. That release comment is the only one posted on the target when parking.
+- Keep working on what doesn't depend on the answer, per "While waiting". When the run parks or ends, release `<KEY>` as Finishing says. On the target, `Blocked on <request key>` is posted only as the comment of the `waiting` release, never as a separate comment.
 
 **Resuming.** The target's `blocked_by` link names the request.
 
@@ -53,11 +53,12 @@ When `convergence-recovery.md` revises or clarifies the issue, edit the task bod
 
 ## Finishing
 
-`merge-pr` posts the delivery comment and sets the task's status: see its issue-updates reference, under Docket tasks. On every terminal path that does not finish the task, release the claim, so no lease outlives the run:
+After a merge, `merge-pr` posts the delivery or progress comment and sets the task's status: see its issue-updates reference, under Docket tasks. Every other terminal path releases the claim, so no lease outlives the run. Two exceptions release nothing: a stop before Entry step 5, which never claimed, and a stop because another actor holds the task. Apply the first rule that matches:
 
-- **Escalation, cap or stall exit, PARTIAL:** `release_task <KEY>` with status `waiting` and a comment naming what blocks it: `Blocked on <request key>` when an owner request was opened.
-- **Review-only or address-only runs:** comment the outcome. Release with status `review` when the task was in `review` at Entry step 1, and with status `open` otherwise.
-- **A run that ends after merging a `Part of <KEY>` PR:** post the progress comment, then release with status `open`. Release with status `waiting` instead when only live steps remain, as `issue-updates.md` says.
-- **Any other terminal path that does not merge** (verify fails after its fix cycles, merge is blocked, the PR is closed): release with status `waiting` and a comment naming the owner action when one is owed, and with status `open` otherwise.
+1. **A review-only or address-only run on a task that was in `review` at Entry step 1:** comment the outcome, then release with status `review`.
+2. **The run opened an `Owner request:` task, or is blocked on one:** release with status `waiting` and comment `Blocked on <request key>`. This is the only case that releases `waiting`, so a `waiting` task always has a request to resume from.
+3. **Any other exit:** release with status `open` and a comment giving the reason the run stopped.
+
+When only live steps remain after a `Part of <KEY>` merge, open an owner request for them before `merge-pr` releases the task, so rule 2 applies.
 
 Use the task key wherever the ledger would name an issue: `Outcome: awaiting owner — <request key>`.
