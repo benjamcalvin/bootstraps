@@ -11,6 +11,7 @@ from pathlib import Path
 
 WORKERS = ("forge-author", "wrench-revisions", "eagle-reviewer", "atlas-docs", "scout-verifier",
            "implement-code", "implement-address", "review-general", "review-docs", "verify")
+LIFECYCLE_SKILLS = WORKERS + ("implement", "merge-pr")
 CHECK = re.compile(
     r"(?:^|[;&|\n])\s*(?:(?:[\w.-]+=\S+|(?:/usr/bin/)?time(?: -[lp])?|timeout\s+\S+|uv run|--frozen|"
     r"python[.\d]* -m|node|npx)\s+)*"
@@ -209,7 +210,7 @@ def account(call, report, session, pending, roles, commands):
         else:
             skill = args.get("id")
         loaded = session["loaded_skills"]
-        if skill in WORKERS and skill not in loaded:
+        if skill in LIFECYCLE_SKILLS and skill not in loaded:
             loaded.append(skill)
             if session["role"] != "unknown":
                 session["skill_match"] = "match" if loaded == [session["role"]] else "mismatch"

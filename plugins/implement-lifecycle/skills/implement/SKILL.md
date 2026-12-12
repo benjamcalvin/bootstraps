@@ -40,7 +40,7 @@ Use the assigned tier and pin the adapter’s model for balanced roles. Follow `
 - Spawn a fresh isolated child (never inheriting orchestrator history) for each new role or reviewer.
 - For fixes, deltas and rechecks, reuse that same subagent rather than spawning a new one unless unavailable.
 
-Read one adapter at start (`references/adapter-claude.md`, `references/adapter-codex.md`, `references/adapter-opencode.md`, `references/adapter-agy.md`, `references/adapter-pi.md`, or `references/adapter-generic.md`). Bind the exact ID where supported. Check the child's load receipt against it before accepting work. Missing receipt means unknown. On mismatch correct the load in that child and reassess under the assigned skill without repeating completed work. If the child wrote code, use a fresh independent reviewer or verifier for that work.
+Read one adapter at start (`references/adapter-claude.md`, `references/adapter-codex.md`, `references/adapter-opencode.md`, `references/adapter-agy.md`, `references/adapter-pi.md`, or `references/adapter-generic.md`). Bind the exact ID where supported. Check the child's load receipt against it before accepting work. Missing receipt means unknown. On mismatch check for incidental reads or a prior correction first. Correct any outstanding wrong load in that child and reassess under the assigned skill without repeating completed work. If the child wrote code, use a fresh independent reviewer or verifier for that work.
 
 Keep state in context, never scratch files. Recover child handles, model/effort, rounds, timings and risk from events and PR history. For `Part of #N`, review and verify only the slice described by the PR and prompt. Deferred parent items cannot fail it.
 

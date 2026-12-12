@@ -94,6 +94,28 @@ class LedgerTests(unittest.TestCase):
                 self.assertEqual(session["skill_match"], expected)
             self.assertEqual(session["loaded_skills"], ["forge-author", "eagle-reviewer"])
 
+    def test_wrong_public_skill_remains_visible_after_correction(self):
+        with tempfile.TemporaryDirectory() as directory:
+            parent = [
+                dict(type="tool_execution_start", toolName="subagent", toolCallId=0,
+                     args={"skill": "forge-author"}),
+                dict(type="tool_execution_end", toolName="subagent", toolCallId=0,
+                     result={"details": {"asyncDir": directory}}),
+            ]
+            events = []
+            skills = ["implement", "forge-author"]
+            for i, skill in enumerate(skills):
+                events.extend([
+                    dict(type="tool_execution_start", toolName="read", toolCallId=i,
+                         args={"path": f"/skills/{skill}/SKILL.md"}),
+                    dict(type="tool_execution_end", toolName="read", toolCallId=i, isError=False),
+                ])
+                (Path(directory) / "events.jsonl").write_text("\n".join(map(json.dumps, events)))
+                with self.subTest(skill=skill):
+                    session = self.pi(parent)["sessions"][1]
+                    self.assertEqual(session["skill_match"], "mismatch")
+                    self.assertEqual(session["loaded_skills"], skills[:i+1])
+
     def test_persisted_session_is_unsupported(self):
         report = self.pi([dict(type="session"), dict(type="message", message={"role": "user"})])
         self.assertGreater(report["gaps"], 0)
@@ -186,6 +208,8 @@ class LedgerTests(unittest.TestCase):
     def test_opencode_skill_receipts(self):
         for prompt, status, skill, expected in [
             ('Use the skill tool to load "atlas-docs", then run: verify', "completed", "scout-verifier", "mismatch"),
+            ('load "forge-author"', "completed", "merge-pr", "mismatch"),
+            ('load "implement"', "completed", "implement", "unknown"),
             ('load "atlas-docs"', "error", "atlas-docs", "unknown"),
             ('load "atlas-docs"', "running", "atlas-docs", "unknown"),
             ('load "atlas-docs"', "completed", "SECRET", "unknown"),
