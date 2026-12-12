@@ -13,6 +13,7 @@ Delegate the fixes through the active harness adapter without editing code yours
 ```text
 Payload: <pr-number> verify-<round-number>
 <inline Action Required Phase 5 findings table>
+<writer handoff with current receipt and reuse decision>
 ```
 
 Phase 5 fix rounds count from 1, independent of Phase 4.

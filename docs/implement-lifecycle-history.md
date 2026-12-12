@@ -1,0 +1,51 @@
+# Implement Lifecycle in 2026
+
+**Through 4.9.0 · 12 December 2026**
+
+Three questions shaped this year’s changes. Who is responsible for a check? What evidence shows the change works? When is another round of review worth doing?
+
+The history below groups related versions by the problem they addressed. Links point to the changes that introduced each behavior. The [marketplace changelog](../CHANGELOG.md) has the detailed entries.
+
+## December · Make a run auditable
+
+**4.9.0 · Show the example before deciding.** A command line can reject a spelling that a library still promises to accept. When compatibility is at risk, the independent verifier tries both paths and reports the result against each path’s contract. Reviewers distinguish predictions from observations. The referee keeps a demonstrated failure open until a fix passes verification.
+
+Each writer handoff now pairs the latest focused check with a decision about reuse. A commit or message-only amend can keep the earlier pass. Changed or uncertain inputs and required checks on the final commit still call for a fresh run. [Workflow](../plugins/implement-lifecycle/skills/implement/SKILL.md)
+
+**4.8.0 · Distinct worker identities.** A delegated author could be asked for `implement-code` and load `implement`, the orchestrator. The five workers now have distinct names. The optional collector compares requested and observed skill loads, preserves evidence of a corrected misroute and marks missing evidence unknown. Reviewers give concrete examples, and the referee distinguishes a broken promise from a separate existing defect. [#149](https://github.com/benjamcalvin/bootstraps/pull/149)
+
+**4.7.0 · Account for work once.** Authors own reproduction and can reuse focused checks when the inputs remain valid. Independent final checks can overlap live verification on a stable revision. A local collector reads Pi and OpenCode events so the ledger can account for attempts omitted from a written summary. Shell status alone cannot establish that every test in a pipeline passed. [#148](https://github.com/benjamcalvin/bootstraps/pull/148)
+
+**4.6.0–4.6.2 · Separate decisions, checks and waiting.** Centralized review decisions, shortened clean reviews and kept one ledger through resumptions. Writers and CI own automated suites. Verification distinguishes an observed defect from missing evidence. The adapters distinguish a launch receipt from completed work and resume Pi children with async run IDs. [#145](https://github.com/benjamcalvin/bootstraps/pull/145) · [#146](https://github.com/benjamcalvin/bootstraps/pull/146) · [#147](https://github.com/benjamcalvin/bootstraps/pull/147)
+
+**4.5.0–4.5.1 · Accept Docket tasks.** A Docket task can start a run alongside existing issue and freeform workflows. Follow-up fixes preserved status on partial workflows and handled lease renewal and release. [#143](https://github.com/benjamcalvin/bootstraps/pull/143) · [#144](https://github.com/benjamcalvin/bootstraps/pull/144)
+
+## November · Match the workflow to the risk
+
+**4.1.0–4.4.0.** Added native OpenCode v2 support, scoped automated checks, separated time to ready from time spent awaiting merge, and introduced adaptive supervision. A PR closes an issue only when its own change completes the work, including required live steps. [#138](https://github.com/benjamcalvin/bootstraps/pull/138) · [#139](https://github.com/benjamcalvin/bootstraps/pull/139) · [#140](https://github.com/benjamcalvin/bootstraps/pull/140) · [#142](https://github.com/benjamcalvin/bootstraps/pull/142)
+
+**4.0.0 · Simplify the default path.** Risk determines review depth. One general reviewer is the starting point, with distinct additional perspectives for higher-risk work. The author can handle corrections in context. Live verification and documentation review can proceed together. The orchestrator handles merge inline, guarded by the reviewed commit. This release retired specialist reviewer skills and intermediate workflow files. [#137](https://github.com/benjamcalvin/bootstraps/pull/137)
+
+**3.11–3.24.** Introduced role-specific model tiers, review of just the changed lines after corrections, scoped verification and the first per-run ledger. Moved uncommon instructions into references, added Antigravity support and reused worker sessions for continuations. [#117](https://github.com/benjamcalvin/bootstraps/pull/117) · [#120](https://github.com/benjamcalvin/bootstraps/pull/120) · [#123](https://github.com/benjamcalvin/bootstraps/pull/123) · [#134](https://github.com/benjamcalvin/bootstraps/pull/134) · [#136](https://github.com/benjamcalvin/bootstraps/pull/136)
+
+## July–August · Make reviews portable and finite
+
+**3.2–3.10.** Delegation became explicit, review loops gained stopping rules and the referee consolidated reviewer output into one comment per round. Shared skills replaced harness-specific agent templates. A general reviewer and fewer repository assumptions made the same process usable in more projects. [#76](https://github.com/benjamcalvin/bootstraps/pull/76) · [#86](https://github.com/benjamcalvin/bootstraps/pull/86) · [#94](https://github.com/benjamcalvin/bootstraps/pull/94) · [#105](https://github.com/benjamcalvin/bootstraps/pull/105) · [#109](https://github.com/benjamcalvin/bootstraps/pull/109) · [#114](https://github.com/benjamcalvin/bootstraps/pull/114)
+
+## March–April · Establish the pull request workflow
+
+**2.0–3.1.** The first plugin in this repository coordinated planning, implementation, adversarial review, corrections and merge. Documentation review became a separate responsibility. Planning moved into the author’s work and issue management became its own plugin. [#26](https://github.com/benjamcalvin/bootstraps/pull/26) · [#40](https://github.com/benjamcalvin/bootstraps/pull/40) · [#41](https://github.com/benjamcalvin/bootstraps/pull/41) · [issue management split](https://github.com/benjamcalvin/bootstraps/commit/b96d44f)
+
+## Upgrading from before 4.8
+
+The public commands remain `implement` and `merge-pr`. Update custom prompts or integrations that pin internal worker IDs.
+
+| Responsibility | Previous ID | Current ID |
+|---|---|---|
+| Implementation | `implement-code` | `forge-author` |
+| Corrections | `implement-address` | `wrench-revisions` |
+| Code review | `review-general` | `eagle-reviewer` |
+| Documentation review | `review-docs` | `atlas-docs` |
+| Live verification | `verify` | `scout-verifier` |
+
+Dates follow the plugin manifest’s Git history. The marketplace changelog dates 2.1.0 to February 26, before this repository’s first lifecycle commit on March 8. The earliest version visible here is 2.0.0. This summary makes no claim about earlier releases or publication dates.

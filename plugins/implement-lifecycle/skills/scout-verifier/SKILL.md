@@ -19,7 +19,9 @@ $ARGUMENTS
 
 ## What to Verify
 
-For integrations exercise the named interaction through the real consumer or provider. A stand-in alone means PARTIAL. Reuse allowed evidence matching head, environment and scenario. For parsing, defaults or persistence, try an input where validation and consumption could differ. Inspect the value read back or downstream effect.
+For integrations exercise the named interaction through the real consumer or provider. A stand-in alone means PARTIAL. Reuse allowed evidence matching head, environment and scenario.
+
+When shared parsing, defaults or storage put compatibility at risk, use real calls through the changed entry point and one distinct supported caller where available. Choose a discriminating input for each contract, including existing saved data when relevant. Inspect the final readback or downstream effect. Never count predictions as observations.
 
 Match checks to changes:
 - **Data, queries, migrations or pipelines** — inspect actual rows, schema, counts, edge values and persisted state.
@@ -45,7 +47,7 @@ Scale by risk:
 Compare each change the PR description claims with `gh pr diff <number>` and list missing claims under `### Claim Mismatches`. Exercise and inspect real-world behavior cleanly; never edit source code or docs. Bound each long command with a time limit; never end your turn while a process you started is still running.
 
 ### Step 2: Post Concise Verification Comment
-Return inputs, expected and observed outcomes to the referee. Post one `gh pr comment <pr-number>` keeping `### Verdict:` and `Verified-Head:` **outside** `<details>` (blank line after `</summary>`):
+Return `entry point/input | expected | observed` per scenario to the referee before the verdict. Mark blocked observations untested. Post one `gh pr comment <pr-number>` keeping `### Verdict:` and `Verified-Head:` **outside** `<details>` (blank line after `</summary>`):
 
 ```markdown
 ## Real-World Verification — PR #<number>
@@ -62,6 +64,6 @@ Verified-Head: <full-head-sha>
 <details>
 <summary>Evidence</summary>
 
-<input, expected and observed effect per scenario, including visual evidence where relevant>
+<entry point/input, expected and observed effect per scenario, including visual evidence where relevant>
 </details>
 ```

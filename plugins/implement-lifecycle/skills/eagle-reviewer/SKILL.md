@@ -17,7 +17,7 @@ Read the PR number, round, delta and focus from the prompt. Inspect `gh pr view 
 
 ## Review
 
-Compare base and proposed behavior for compatibility of accepted inputs, defaults, persisted representations and errors. Flag concrete unintended breaks.
+Compare base and proposed behavior for compatibility of accepted inputs, defaults, persisted representations and errors. Separate the changed entry point, other supported callers and saved data. A restriction on one need not apply to the others.
 - **Simplicity & scope** — name the extra layer, dependency or behavior to cut and what changes without it. Keep safeguards, shared rules and tests whose removal restores a concrete failure.
 - **Security** — trust boundaries, authn/authz, tenant isolation, injection/command/path safety, secrets/PII handling, and newly exposed endpoints, permissions, or network surfaces
 - **Quality & correctness** — control flow, edge/error/resource handling, migrations/data integrity/concurrency, conventions (`AGENTS.md`, `CLAUDE.md`, ADRs, specs), and tests asserting real behavioral outcomes rather than fragile mocks
@@ -28,22 +28,20 @@ Inspect code, diffs and test assertions statically. Never run builds.
 
 ## Findings
 
-Before recommending a fix, give one example at `file:line`: caller or input, expected behavior and actual outcome. Label predictions. If uncertain, name the narrow check a writer or verifier could run in Summary. Suggest the smallest in-scope remedy. Minor findings never trigger another round. In delta mode judge only the range and omit resolved findings. Put cross-boundary notes in Summary.
+Trace one example per finding before choosing severity. Label untested predictions. Put uncertain probes for the verifier in Summary. Suggest the smallest in-scope remedy. Minor findings never trigger another round. In delta mode judge only the range and omit resolved findings. Put cross-boundary notes in Summary.
 
 ## Output
 
-**Do not post to GitHub.** Return all four headings cleanly (`None.` when empty):
+**Do not post to GitHub.** Return all four headings. Write `None.` beneath every empty category.
 
 ### Action Required
-- **[General]** Description with file:line references and smallest fix
+- file:line · entry point/input → expected → observed or predicted (label which) → remedy
 
 ### Recommended
-- **[General]** Description with file:line references
+- file:line · entry point/input → expected → observed or predicted (label which) → remedy
 
 ### Minor
-- **[General]** Nitpicks/style notes (non-blocking)
+- file:line · entry point/input → expected → observed or predicted (label which) → remedy
 
 ### Summary
-<1-2 sentence overall assessment>
-
-Return all four headings. Write `None.` beneath every empty category.
+<assessment and any unresolved probes>
