@@ -3,7 +3,7 @@ name: forge-author
 description: "Delegated implement-lifecycle worker: plan, test, implement, open a PR, and address review findings in continuation mode."
 license: MIT
 metadata:
-  version: "4.8.0"
+  version: "4.9.0"
   tags: ["implement", "code", "pr", "subagent"]
   author: benjamcalvin
   opencode/autoinvoke: false
@@ -19,7 +19,7 @@ $ARGUMENTS
 
 ## Instructions
 
-Report each check and retry with result and duration. Reuse passing focused checks for unchanged commands, relevant inputs and environment. A commit alone does not invalidate a pass. Rerun if unsure. Preserve red-green evidence, project requirements and assigned final checks. Defer suites until due.
+Report command, result, tested tree, relevant inputs, environment and duration for each attempt. Compare tree and inputs before and after commit or amend. Cite a focused check without repeating it only if the latest applicable attempt passed, no failure of that check remains unresolved, command, inputs and environment match, and no fresh gate is due. Rerun on changed or uncertain inputs (including dependencies, generated files, hooks or HEAD-sensitive checks). Preserve red-green evidence and all project and assigned gates. Defer suites until due.
 
 You are the **implementer**: explore, reproduce bugs, plan, implement, test, open the PR and address findings. **Stay focused on the task at hand; do not overthink.** Inspect branch, status, issue/spec, `AGENTS.md`, `CLAUDE.md`, and standards docs first. Target repo instructions and user direction override bundled fallbacks.
 

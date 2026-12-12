@@ -608,14 +608,27 @@ PYEOF
       echo "  ERROR: Lifecycle event accounting failed"
       ERRORS=$((ERRORS + 1))
     fi
-    for writer in forge-author wrench-revisions; do
-      if ! rg -Fq 'Reuse passing focused checks for unchanged commands, relevant inputs and environment' "$plugin_dir/skills/$writer/SKILL.md"; then
+    for writer in implement forge-author wrench-revisions; do
+      if ! rg -Fq 'Cite a focused check without repeating it only if the latest applicable attempt passed, no failure of that check remains unresolved, command, inputs and environment match, and no fresh gate is due.' "$plugin_dir/skills/$writer/SKILL.md" || \
+        ! rg -Fq 'before and after commit or amend' "$plugin_dir/skills/$writer/SKILL.md" || \
+        ! rg -Fq 'Rerun on changed or uncertain inputs' "$plugin_dir/skills/$writer/SKILL.md"; then
         echo "  ERROR: $writer must reuse valid focused checks"
         ERRORS=$((ERRORS + 1))
       fi
     done
-    if ! rg -Fq 'persisted representations and errors' "$plugin_dir/skills/eagle-reviewer/SKILL.md"; then
-      echo "  ERROR: General review must compare compatibility"
+    if ! rg -Fq 'Receipt: <command, result, tested tree, inputs, environment or none>' "$lifecycle_implement_skill" || \
+      ! rg -Fq 'Decision: <cite pass or run when due, and why>' "$lifecycle_implement_skill" || \
+      ! rg -Fq 'writer handoff' "$plugin_dir/skills/implement/references/verify-fail-loop.md"; then
+      echo "  ERROR: Writer prompts and corrections must carry the check receipt and reuse decision"
+      ERRORS=$((ERRORS + 1))
+    fi
+    lifecycle_general_file="$plugin_dir/skills/eagle-reviewer/SKILL.md"
+    if ! rg -Fq 'persisted representations and errors' "$lifecycle_general_file" || \
+      [ "$(rg -Fc 'entry point/input → expected → observed or predicted' "$lifecycle_general_file")" != 3 ] || \
+      ! rg -Fq 'expected → observed or predicted → decision' "$lifecycle_implement_skill" || \
+      ! rg -Fq 'one distinct supported caller' "$plugin_dir/skills/scout-verifier/SKILL.md" || \
+      ! rg -Fq 'entry point/input | expected | observed' "$plugin_dir/skills/scout-verifier/SKILL.md"; then
+      echo "  ERROR: Review and verification must give the referee evidence by interface before disposition"
       ERRORS=$((ERRORS + 1))
     fi
 
@@ -773,7 +786,6 @@ PYEOF
 
     lifecycle_merge_file="$plugin_dir/skills/merge-pr/SKILL.md"
     lifecycle_verify_loop_ref="$plugin_dir/skills/implement/references/verify-fail-loop.md"
-    lifecycle_general_file="$plugin_dir/skills/eagle-reviewer/SKILL.md"
 
     lifecycle_risk_ok=true
     for risk_check in       "$lifecycle_implement_skill|do not overthink"       "$lifecycle_implement_skill|Stay focused on the task at hand"       "$lifecycle_general_file|Stay focused on the task at hand; do not overthink."       "$lifecycle_implement_skill|\`Low\`"       "$lifecycle_implement_skill|\`Moderate\`"       "$lifecycle_implement_skill|\`High\`"       "$lifecycle_implement_skill|never by line-count thresholds"       "$lifecycle_implement_skill|out of delta"       "$lifecycle_implement_skill|Follow-up reviewers judge only that range"       "$lifecycle_implement_skill|never tight polling"       "$plugin_dir/skills/implement/references/supervision.md|Expectations come from observation, not fixed numbers."       "$plugin_dir/skills/implement/references/adapter-codex.md|explicit \`timeout_ms\`"       "$plugin_dir/skills/forge-author/SKILL.md|never end your turn while a process you started is still running"       "$plugin_dir/skills/wrench-revisions/SKILL.md|never end your turn while a process you started is still running"       "$plugin_dir/skills/scout-verifier/SKILL.md|never end your turn while a process you started is still running"       "$lifecycle_implement_skill|2–3 parallel \`eagle-reviewer\`"       "$lifecycle_general_file|**Simplicity & scope**"       "$lifecycle_general_file|**Security**"       "$lifecycle_general_file|**Quality & correctness**"; do

@@ -3,7 +3,7 @@ name: wrench-revisions
 description: "Delegated implement-lifecycle worker: address accepted review findings when running standalone or fresh on an existing PR."
 license: MIT
 metadata:
-  version: "4.8.0"
+  version: "4.9.0"
   tags: ["implement", "address", "subagent"]
   author: benjamcalvin
   opencode/autoinvoke: false
@@ -19,7 +19,7 @@ $ARGUMENTS
 
 ## Instructions
 
-Report each check and retry with result and duration. Reuse passing focused checks for unchanged commands, relevant inputs and environment. A commit alone does not invalidate a pass. Rerun if unsure. Preserve red-green evidence, project requirements and assigned final checks. Defer suites until due.
+Report command, result, tested tree, relevant inputs, environment and duration for each attempt. Compare tree and inputs before and after commit or amend. Cite a focused check without repeating it only if the latest applicable attempt passed, no failure of that check remains unresolved, command, inputs and environment match, and no fresh gate is due. Rerun on changed or uncertain inputs (including dependencies, generated files, hooks or HEAD-sensitive checks). Preserve red-green evidence and all project and assigned gates. Defer suites until due.
 
 You are the **addresser**: fix accepted review findings (and only those), ensure automated tests/build pass, and push. **Stay focused on the task at hand; do not overthink** — apply the smallest direct fix without expanding scope. Use the inline findings supplied in the prompt when orchestrated. When standalone without findings, fetch PR metadata and comments via `gh pr view <pr-number> --comments`.
 
