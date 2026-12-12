@@ -15,6 +15,8 @@ python3 "$skill/scripts/ledger.py" opencode "$sessionID"
 
 Use the JSON locally. Keep raw events outside the repository and PR. Count delegations separately from unique sessions. Each session shows its launch role, observed [model, effort or variant] pairs, UTC observation span and shell count. Spans can include idle time. Check candidates group identical commands by number. Each entry covers one shell call including any wrappers, pipelines or chained commands. Its result and milliseconds describe the whole call. Confirm actual checks and retries with writers, especially for compound commands or unrecognized tools. Missing timestamps or results stay unknown. Counts are lower bounds and gaps indicate unavailable or malformed evidence. If inputs or tools are absent, continue manually.
 
+For child sessions, compare the requested `role` with `loaded_skills` (distinct known worker IDs from successful Pi reads or completed OpenCode skill calls). `skill_match` is `unknown` without evidence on both sides. Any different worker yields `mismatch`, even after correction. Inspect the sequence locally: a reviewer might read a worker file as evidence. A match establishes only that the requested skill was observed, never that its instructions were followed. Record mismatches and corrections without paths, prompts or tool output.
+
 ## Reconciliation
 
 Use harness events, check results and PR history. Record observed model IDs and effort per role where available. Label unknowns, distinguish skipped work and omit unreached milestones. Keep secrets out of commands. Use tool start and completion events for this run when available. Match by call ID across parent and children. Count one invocation once even if cited by several roles. Separate executions of the same command count separately, including before and after commit, retries and failures. Include actor, tested revision or working tree, result and measured duration. If child events are unavailable use the worker’s execution list. Mark incomplete counts as lower bounds. Never infer totals from the final green result.
@@ -28,7 +30,7 @@ Use a date-aware calculator on UTC timestamps, including dates across midnight. 
 ## Run Ledger
 - Repository, harness and installed plugin version: <repo> · <harness> · <version> · <orchestrator model and effort>
 - Risk & complexity: <level and reason>
-- Children: <role, model, effort, spawns + continuations or skip reason>
+- Children: <requested role, observed loads or unknown, model, effort, spawns + continuations or skip reason>
 - Rounds: review <n>, Phase 5 <n>
 - Accepted by round: <Action Required / Recommended / Minor counts after deduplication>
 - Verification: <verdict, failures or missing evidence, correction cycles>

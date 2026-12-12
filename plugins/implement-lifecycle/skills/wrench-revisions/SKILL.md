@@ -1,9 +1,9 @@
 ---
-name: implement-address
+name: wrench-revisions
 description: "Delegated implement-lifecycle worker: address accepted review findings when running standalone or fresh on an existing PR."
 license: MIT
 metadata:
-  version: "2.7.0"
+  version: "4.8.0"
   tags: ["implement", "address", "subagent"]
   author: benjamcalvin
   opencode/autoinvoke: false

@@ -39,6 +39,7 @@ class LedgerTests(unittest.TestCase):
             _, first, second = report["sessions"]
             self.assertEqual(first["role"], second["role"])
             self.assertEqual(first["role"], "implement-code")
+            self.assertEqual(second["skill_match"], "unknown")
             self.assertEqual([x["group"] for x in first["checks"]], [1, 1])
             self.assertEqual(first["models"], [["actual", "high"]])
             self.assertEqual([(x["result"], x["ms"]) for x in first["checks"]],
@@ -64,6 +65,34 @@ class LedgerTests(unittest.TestCase):
             path = Path(directory) / "events"
             path.write_text("\n".join(map(json.dumps, events)))
             return collect("pi", str(path))
+
+    def test_pi_only_successful_worker_reads_count(self):
+        with tempfile.TemporaryDirectory() as directory:
+            child = Path(directory) / "events.jsonl"
+            parent = [
+                dict(type="tool_execution_start", toolName="subagent", toolCallId=0,
+                     args={"options": {"skill": "forge-author"}, "task": "verify SECRET"}),
+                dict(type="tool_execution_end", toolName="subagent", toolCallId=0,
+                     result={"details": {"asyncDir": directory}}),
+            ]
+            events = []
+            for i, (worker, error, expected) in enumerate([
+                ("SECRET", False, "unknown"), ("forge-author", True, "unknown"),
+                ("forge-author", None, "unknown"), ("forge-author", False, "match"),
+                ("eagle-reviewer", False, "mismatch"),
+            ]):
+                events.extend([
+                    dict(type="tool_execution_start", toolName="read", toolCallId=i,
+                         args={"path": f"/SECRET/skills/{worker}/SKILL.md"}),
+                    dict(type="tool_execution_end", toolName="read", toolCallId=i, isError=error),
+                ])
+                child.write_text("\n".join(map(json.dumps, events)))
+                report = self.pi(parent)
+                self.assertNotIn("SECRET", str(report))
+                session = report["sessions"][1]
+                self.assertEqual(session["role"], "forge-author")
+                self.assertEqual(session["skill_match"], expected)
+            self.assertEqual(session["loaded_skills"], ["forge-author", "eagle-reviewer"])
 
     def test_persisted_session_is_unsupported(self):
         report = self.pi([dict(type="session"), dict(type="message", message={"role": "user"})])
@@ -112,9 +141,15 @@ class LedgerTests(unittest.TestCase):
             ]
             path.write_text("\n".join(map(json.dumps, events)))
             root = path.parent / "pi.events"
-            root.write_text(json.dumps(dict(type="tool_execution_end", toolName="subagent",
-                toolCallId="call", result={"details": {"results": [{"transcriptPath": str(path)}]}})))
-            self.assertEqual(collect("pi", str(root))["sessions"][1]["checks"][0]["ms"], 60)
+            root.write_text("\n".join(map(json.dumps, [
+                dict(type="tool_execution_start", toolName="subagent", toolCallId="call",
+                     args={"task": "First read /SECRET/implement-address/SKILL.md. Then run: verify"}),
+                dict(type="tool_execution_end", toolName="subagent", toolCallId="call",
+                     result={"details": {"results": [{"transcriptPath": str(path)}]}}),
+            ])))
+            session = collect("pi", str(root))["sessions"][1]
+            self.assertEqual(session["role"], "implement-address")
+            self.assertEqual(session["checks"][0]["ms"], 60)
 
     def test_opencode_exports_each_session_once(self):
         def tool(name, i, data, meta):
@@ -128,7 +163,8 @@ class LedgerTests(unittest.TestCase):
         parent = export(*(tool("subagent", i, {"prompt": 'load "verify"'}, {"sessionID": "ses_kid"})
                           for i in range(2)))
         cancelled = dict(name="shell", id=3, state=dict(status="pending", input={"command": "pytest"}))
-        child = export(cancelled, None, tool("shell", 1, {"command": "git diff --check SECRET"}, {"exit": 1}),
+        child = export(cancelled, None, tool("skill", 4, {"id": "verify"}, {}),
+                       tool("shell", 1, {"command": "git diff --check SECRET"}, {"exit": 1}),
                        tool("shell", 2, {"command": "cat tests/SECRET"}, {"exit": 0}))
         exports = iter([parent, child])
 
@@ -141,10 +177,31 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(report["delegations"], 2)
         session = report["sessions"][1]
         self.assertEqual(session["role"], "verify")
+        self.assertEqual(session["skill_match"], "match")
         self.assertEqual(len(session["checks"]), 1)
         self.assertEqual(session["checks"][0]["result"], "failed")
         self.assertEqual(session["checks"][0]["ms"], 25)
         self.assertNotIn("SECRET", str(report))
+
+    def test_opencode_skill_receipts(self):
+        for prompt, status, skill, expected in [
+            ('Use the skill tool to load "atlas-docs", then run: verify', "completed", "scout-verifier", "mismatch"),
+            ('load "atlas-docs"', "error", "atlas-docs", "unknown"),
+            ('load "atlas-docs"', "running", "atlas-docs", "unknown"),
+            ('load "atlas-docs"', "completed", "SECRET", "unknown"),
+            ("Please verify this", "completed", "verify", "unknown"),
+        ]:
+            def export(command, stdout, **kwargs):
+                state = (dict(status="completed", input={"prompt": prompt}, metadata={"sessionID": "ses_kid"})
+                         if command[-1] == "ses_root" else dict(status=status, input={"id": skill}))
+                tool = dict(name="subagent" if "metadata" in state else "skill", id=1,
+                            time=dict(ran=10), state=state)
+                stdout.write(json.dumps({"messages": [dict(type="assistant", content=[tool])]}).encode())
+
+            with patch("ledger.subprocess.run", side_effect=export):
+                report = collect("opencode", "ses_root")
+            self.assertNotIn("SECRET", str(report))
+            self.assertEqual(report["sessions"][1]["skill_match"], expected)
 
 
 if __name__ == "__main__":

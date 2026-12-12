@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `implement-lifecycle` 4.8.0 gives each delegated role a distinct ID (see the README migration table). The optional ledger compares requested workers with observed skill loads. Reviews trace failures to supported callers and verification feeds observed outcomes into the final decision.
+
 - `implement-lifecycle` 4.7.0 adds an optional local Pi and OpenCode ledger collector. Authors handle reproduction and reuse unchanged focused checks. Reviewers check compatibility. Independent writer gates can overlap verification and docs review on a stable head.
 
 - `implement-lifecycle` 4.6.2 uses Pi async run IDs for resumable delegates and distinguishes them from foreground session IDs.

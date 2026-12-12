@@ -1,14 +1,14 @@
 # Phase 5 Failure Loop
 
-Read this reference when `verify` returns **FAIL** and/or parallel `review-docs` returns accepted `Action Required` findings.
+Read this reference when `scout-verifier` returns **FAIL** and/or parallel `atlas-docs` returns accepted `Action Required` findings.
 
 Allow at most 2 FAIL → address → re-verify cycles; on a third FAIL, do not address again: post an escalation comment listing the unresolved failures, open an owner request per `owner-request.md` carrying them, then print the run ledger and stop.
 
 ## Addressing Phase 5 Failures
 
-Batch `verify` failures and any accepted `Action Required` doc findings into one inline Action Required table (`| # | Finding | Severity | Details |`, with expected vs. actual and how to fix).
+Batch `scout-verifier` failures and any accepted `Action Required` doc findings into one inline Action Required table (`| # | Finding | Severity | Details |`, with expected vs. actual and how to fix).
 
-Delegate the fixes through the active harness adapter without editing code yourself: continue the existing author child (or spawn a fresh `implement-address` child if no author child exists in the run):
+Delegate the fixes through the active harness adapter without editing code yourself: continue the existing author child (or spawn a fresh `wrench-revisions` child if no author child exists in the run):
 
 ```text
 Payload: <pr-number> verify-<round-number>

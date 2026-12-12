@@ -18,7 +18,7 @@ Use the Docket MCP tools (`get_context`, `get_task`, `claim_task`, `comment_on_t
 
 ## Delegation
 
-Children may lack the Docket tools, so pass the task inline. The `implement-code` payload is `Payload: <KEY> <task title>`, followed by exactly two things: the task body verbatim, and the owner's answers copied from the owner-request task's comments, when a request was answered. The target's own comments are not passed.
+Children may lack the Docket tools, so pass the task inline. The `forge-author` payload is `Payload: <KEY> <task title>`, followed by exactly two things: the task body verbatim, and the owner's answers copied from the owner-request task's comments, when a request was answered. The target's own comments are not passed.
 
 The PR description links the task as it would an issue: `Closes <KEY>` only when this PR's diff completes the task, live steps included, and `Part of <KEY>` otherwise. GitHub does not act on either line; `merge-pr` does.
 

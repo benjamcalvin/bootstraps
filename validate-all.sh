@@ -356,8 +356,8 @@ PYEOF
       echo "  OK: implement-lifecycle instructions within byte budget (skills $lifecycle_bytes_total/$lifecycle_budget_total, implement $lifecycle_bytes_implement/$lifecycle_budget_implement)"
     fi
 
-    if [ -e "$plugin_dir/skills/review-architecture" ] ||       [ -e "$plugin_dir/skills/review-testing" ] ||       [ -e "$plugin_dir/skills/review-security" ] ||       [ -e "$plugin_dir/skills/review-correctness" ] ||       [ -e "$plugin_dir/skills/pr-check" ] ||       [ -e "$plugin_dir/skills/implement/references/large-tier.md" ] ||       [ -e "$plugin_dir/skills/merge-pr/references/ci-source.md" ] ||       [ -e "$plugin_dir/skills/verify/references" ]; then
-      echo "  ERROR: Retired skills or references (review-architecture, review-testing, review-security, review-correctness, pr-check, large-tier.md, ci-source.md, verify/references) must remain removed"
+    if [ -e "$plugin_dir/skills/review-architecture" ] ||       [ -e "$plugin_dir/skills/review-testing" ] ||       [ -e "$plugin_dir/skills/review-security" ] ||       [ -e "$plugin_dir/skills/review-correctness" ] ||       [ -e "$plugin_dir/skills/pr-check" ] ||       [ -e "$plugin_dir/skills/implement/references/large-tier.md" ] ||       [ -e "$plugin_dir/skills/merge-pr/references/ci-source.md" ] ||       [ -e "$plugin_dir/skills/scout-verifier/references" ]; then
+      echo "  ERROR: Retired skills or references (review-architecture, review-testing, review-security, review-correctness, pr-check, large-tier.md, ci-source.md, scout-verifier/references) must remain removed"
       ERRORS=$((ERRORS + 1))
     else
       echo "  OK: Retired skills and references remain removed"
@@ -381,10 +381,8 @@ PYEOF
     lifecycle_metadata_missing=false
     lifecycle_interface_section_missing=false
     lifecycle_explicit_invocation_missing=false
-    lifecycle_skills=(
-      implement-code implement-address review-general
-      review-docs verify implement merge-pr
-    )
+    lifecycle_workers=(forge-author wrench-revisions eagle-reviewer atlas-docs scout-verifier)
+    lifecycle_skills=("${lifecycle_workers[@]}" implement merge-pr)
     lifecycle_skill_dir_count=$(find "$plugin_dir/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
     if [ "$lifecycle_skill_dir_count" -ne 7 ]; then
       echo "  ERROR: implement-lifecycle must have exactly 7 canonical skills (found $lifecycle_skill_dir_count)"
@@ -400,6 +398,11 @@ PYEOF
         lifecycle_metadata_missing=true
       elif [ ! -s "$lifecycle_metadata" ]; then
         echo "  ERROR: $lifecycle_skill is missing a non-empty agents/openai.yaml"
+        ERRORS=$((ERRORS + 1))
+        lifecycle_metadata_missing=true
+      elif ! rg -Fxq "name: $lifecycle_skill" "$lifecycle_skill_dir/SKILL.md" || \
+        ! rg -Fq "\$implement-lifecycle:$lifecycle_skill " "$lifecycle_metadata"; then
+        echo "  ERROR: $lifecycle_skill must match its skill name and Codex prompt"
         ERRORS=$((ERRORS + 1))
         lifecycle_metadata_missing=true
       elif ! awk '
@@ -432,7 +435,7 @@ PYEOF
     lifecycle_implement_skill="$plugin_dir/skills/implement/SKILL.md"
     lifecycle_mapping=$(awk '/^\| Phase \| Canonical skill \| Model tier \|$/,/^$/' "$lifecycle_implement_skill")
     lifecycle_mapping_invalid=false
-    for lifecycle_worker in implement-code implement-address review-general review-docs verify; do
+    for lifecycle_worker in "${lifecycle_workers[@]}"; do
       mapping_count=$(printf '%s\n' "$lifecycle_mapping" | rg -Fc "\`$lifecycle_worker\`")
       if [ "$mapping_count" -ne 1 ]; then
         echo "  ERROR: Canonical lifecycle mapping must contain $lifecycle_worker exactly once (found $mapping_count)"
@@ -475,8 +478,8 @@ PYEOF
       ! rg -Fq '`model`' "$claude_adapter_file" || \
       ! rg -Fq '`"sonnet"` for `balanced`' "$claude_adapter_file" || \
       ! rg -q 'omit it \(inherit\) for `frontier`' "$claude_adapter_file" || \
-      ! rg -Fq 'Never omit `model` on any `review-*`' "$claude_adapter_file"; then
-      echo "  ERROR: Claude Code adapter must map tiers explicitly (sonnet for balanced, omit/inherit for frontier, forbid omitting model on reviewers/verify)"
+      ! rg -Fq 'Never omit `model` on any `eagle-reviewer`, `atlas-docs`' "$claude_adapter_file"; then
+      echo "  ERROR: Claude Code adapter must map tiers explicitly (sonnet for balanced, omit/inherit for frontier, forbid omitting model on reviewers/scout-verifier)"
       ERRORS=$((ERRORS + 1))
       lifecycle_mapping_invalid=true
     fi
@@ -501,7 +504,7 @@ PYEOF
       ERRORS=$((ERRORS + 1))
       lifecycle_mapping_invalid=true
     fi
-    for lifecycle_internal_worker in implement-code implement-address review-general review-docs verify; do
+    for lifecycle_internal_worker in "${lifecycle_workers[@]}"; do
       if ! sed -n '/^---$/,/^---$/p' "$plugin_dir/skills/$lifecycle_internal_worker/SKILL.md" | rg -Fq 'opencode/autoinvoke: false'; then
         echo "  ERROR: $lifecycle_internal_worker must set opencode/autoinvoke: false in frontmatter"
         ERRORS=$((ERRORS + 1))
@@ -532,7 +535,7 @@ PYEOF
       lifecycle_mapping_invalid=true
     fi
     if ! sed -n '/^```json$/,/^```$/p' "$pi_adapter_file" | sed '1d;$d' |
-      jq -se 'length == 1 and (.[0] | .agent == "delegate" and .async == true and .options.skill == "implement-code" and .options.context == "fresh" and (.task | contains("SKILL.md")))' >/dev/null; then
+      jq -se 'length == 1 and (.[0] | .agent == "delegate" and .async == true and .options.skill == "forge-author" and .options.context == "fresh" and (.task | contains("forge-author/SKILL.md")))' >/dev/null; then
       echo "  ERROR: Pi launch example must select a resumable fresh delegate and supply the skill and file path"
       ERRORS=$((ERRORS + 1))
       lifecycle_mapping_invalid=true
@@ -548,8 +551,8 @@ PYEOF
       ERRORS=$((ERRORS + 1))
       lifecycle_mapping_invalid=true
     fi
-    if ! rg -Fq 'Continuation Mode' "$plugin_dir/skills/implement-code/SKILL.md"; then
-      echo "  ERROR: implement-code must document Continuation Mode"
+    if ! rg -Fq 'Continuation Mode' "$plugin_dir/skills/forge-author/SKILL.md"; then
+      echo "  ERROR: forge-author must document Continuation Mode"
       ERRORS=$((ERRORS + 1))
       lifecycle_mapping_invalid=true
     fi
@@ -605,19 +608,19 @@ PYEOF
       echo "  ERROR: Lifecycle event accounting failed"
       ERRORS=$((ERRORS + 1))
     fi
-    for writer in implement-code implement-address; do
+    for writer in forge-author wrench-revisions; do
       if ! rg -Fq 'Reuse passing focused checks for unchanged commands, relevant inputs and environment' "$plugin_dir/skills/$writer/SKILL.md"; then
         echo "  ERROR: $writer must reuse valid focused checks"
         ERRORS=$((ERRORS + 1))
       fi
     done
-    if ! rg -Fq 'persisted representations and errors' "$plugin_dir/skills/review-general/SKILL.md"; then
+    if ! rg -Fq 'persisted representations and errors' "$plugin_dir/skills/eagle-reviewer/SKILL.md"; then
       echo "  ERROR: General review must compare compatibility"
       ERRORS=$((ERRORS + 1))
     fi
 
     lifecycle_reviewer_contract_missing=false
-    for lifecycle_reviewer in review-general review-docs; do
+    for lifecycle_reviewer in eagle-reviewer atlas-docs; do
       if ! rg -Fq 'Do not modify the reviewed codebase.' "$plugin_dir/skills/$lifecycle_reviewer/SKILL.md" || \
         ! rg -Fq 'Do not post to GitHub.' "$plugin_dir/skills/$lifecycle_reviewer/SKILL.md" || \
         rg -Fq "Run the PR's focused acceptance commands" "$plugin_dir/skills/$lifecycle_reviewer/SKILL.md"; then
@@ -630,7 +633,7 @@ PYEOF
       echo "  OK: Lifecycle reviewer skills are strictly read-only and do not post to GitHub or duplicate test runs"
     fi
 
-    lifecycle_verify_file="$plugin_dir/skills/verify/SKILL.md"
+    lifecycle_verify_file="$plugin_dir/skills/scout-verifier/SKILL.md"
     lifecycle_prohibited_runtime_pattern='((^|[^[:alnum:]_.-])(\./)?validate-all\.sh([^[:alnum:]_.-]|$)|(^|[^[:alnum:]_])(go\.mod|go\.work|mise|golangci-lint|pinned[[:space:]]+go|go[[:space:]-]+toolchain|go[[:space:]]+1\.[0-9]+)([^[:alnum:]_]|$)|(^|[^[:alnum:]_])go[[:space:]]+test([^[:alnum:]_-]|$)|(^|[^[:alnum:]_])/tmp(/|[^[:alnum:]_]|$))'
     lifecycle_suite_contract_invalid=false
 
@@ -680,20 +683,20 @@ PYEOF
       fi
     done
 
-    if ! sed -n '/^### Step 4: Verify and Self-Review$/,/^### Step 5: /p' "$plugin_dir/skills/implement-code/SKILL.md" | rg -Fq 'automated tests, linters, and build before opening the PR' || \
+    if ! sed -n '/^### Step 4: Verify and Self-Review$/,/^### Step 5: /p' "$plugin_dir/skills/forge-author/SKILL.md" | rg -Fq 'automated tests, linters, and build before opening the PR' || \
       ! rg -Fq 'Automated test suites are not your job.' "$lifecycle_verify_file"; then
-      echo "  ERROR: implement-code must own automated tests/linters/build while verify focuses strictly on real-world checks"
+      echo "  ERROR: forge-author must own automated tests/linters/build while scout-verifier focuses strictly on real-world checks"
       ERRORS=$((ERRORS + 1))
       lifecycle_suite_contract_invalid=true
     fi
     if [ "$lifecycle_suite_contract_invalid" = false ]; then
-      echo "  OK: Coders own automated tests/builds, verify owns real-world checks, and retired contracts remain absent"
+      echo "  OK: Coders own automated tests/builds, scout-verifier owns real-world checks, and retired contracts remain absent"
     fi
 
-    if rg -q 'Phase 4\.5|Docs Compliance Gate|lifecycle-docs-gate' "$lifecycle_implement_skill" ||       sed -n '/^#### Step A/,/^#### Step B/p' "$lifecycle_implement_skill" | rg -Fq 'review-docs'; then
-      echo "  ERROR: implement must not retain Phase 4.5 or place review-docs inside Phase 4 Step A"
+    if rg -q 'Phase 4\.5|Docs Compliance Gate|lifecycle-docs-gate' "$lifecycle_implement_skill" ||       sed -n '/^#### Step A/,/^#### Step B/p' "$lifecycle_implement_skill" | rg -Fq 'atlas-docs'; then
+      echo "  ERROR: implement must not retain Phase 4.5 or place atlas-docs inside Phase 4 Step A"
       ERRORS=$((ERRORS + 1))
-    elif ! sed -n '/^### Phase 5/,/^### Phase 6/p' "$lifecycle_implement_skill" | rg -Fq 'Run **Verification** and **Docs Review** **in parallel** with outstanding writer final checks' ||       ! sed -n '/^### Phase 5/,/^### Phase 6/p' "$lifecycle_implement_skill" | rg -Fq 'review-docs'; then
+    elif ! sed -n '/^### Phase 5/,/^### Phase 6/p' "$lifecycle_implement_skill" | rg -Fq 'Run **Verification** and **Docs Review** **in parallel** with outstanding writer final checks' ||       ! sed -n '/^### Phase 5/,/^### Phase 6/p' "$lifecycle_implement_skill" | rg -Fq 'atlas-docs'; then
       echo "  ERROR: implement Phase 5 must overlap independent writer checks with docs and verification"
       ERRORS=$((ERRORS + 1))
     else
@@ -714,7 +717,7 @@ PYEOF
     fi
 
     lifecycle_reviewer_output_invalid=false
-    for lifecycle_reviewer in review-general review-docs; do
+    for lifecycle_reviewer in eagle-reviewer atlas-docs; do
       lifecycle_reviewer_file="$plugin_dir/skills/$lifecycle_reviewer/SKILL.md"
       for lifecycle_heading in '### Action Required' '### Recommended' '### Minor' '### Summary'; do
         if [ "$(rg -Fc "$lifecycle_heading" "$lifecycle_reviewer_file")" -ne 1 ]; then
@@ -749,18 +752,18 @@ PYEOF
       ERRORS=$((ERRORS + 1))
       comment_rule_invalid=true
     fi
-    if ! rg -Fq 'Add no comments except a constraint imposed from outside the codebase' "$plugin_dir/skills/implement-code/SKILL.md" || \
-      ! rg -Fq 'write a test named after that guarantee' "$plugin_dir/skills/implement-code/SKILL.md" || \
-      ! rg -Fq 'Leave existing comments alone unless your change makes them false.' "$plugin_dir/skills/implement-code/SKILL.md" || \
-      ! rg -Fq 'Add no comments outside the allow-list' "$plugin_dir/skills/implement-address/SKILL.md" || \
-      ! rg -Fq 'delete none unless your change makes it false' "$plugin_dir/skills/implement-address/SKILL.md"; then
-      echo "  ERROR: implement-code and implement-address must forbid comments outside the allow-list and deleting existing comments"
+    if ! rg -Fq 'Add no comments except a constraint imposed from outside the codebase' "$plugin_dir/skills/forge-author/SKILL.md" || \
+      ! rg -Fq 'write a test named after that guarantee' "$plugin_dir/skills/forge-author/SKILL.md" || \
+      ! rg -Fq 'Leave existing comments alone unless your change makes them false.' "$plugin_dir/skills/forge-author/SKILL.md" || \
+      ! rg -Fq 'Add no comments outside the allow-list' "$plugin_dir/skills/wrench-revisions/SKILL.md" || \
+      ! rg -Fq 'delete none unless your change makes it false' "$plugin_dir/skills/wrench-revisions/SKILL.md"; then
+      echo "  ERROR: forge-author and wrench-revisions must forbid comments outside the allow-list and deleting existing comments"
       ERRORS=$((ERRORS + 1))
       comment_rule_invalid=true
     fi
-    if ! rg -Fq -- '- **Comments** —' "$plugin_dir/skills/review-general/SKILL.md" || \
-      ! rg -Fq 'never blocking unless the target repository declares the comment policy' "$plugin_dir/skills/review-general/SKILL.md"; then
-      echo "  ERROR: review-general must carry a Comments checklist item that is non-blocking unless repository policy declares it"
+    if ! rg -Fq -- '- **Comments** —' "$plugin_dir/skills/eagle-reviewer/SKILL.md" || \
+      ! rg -Fq 'never blocking unless the target repository declares the comment policy' "$plugin_dir/skills/eagle-reviewer/SKILL.md"; then
+      echo "  ERROR: eagle-reviewer must carry a Comments checklist item that is non-blocking unless repository policy declares it"
       ERRORS=$((ERRORS + 1))
       comment_rule_invalid=true
     fi
@@ -770,10 +773,10 @@ PYEOF
 
     lifecycle_merge_file="$plugin_dir/skills/merge-pr/SKILL.md"
     lifecycle_verify_loop_ref="$plugin_dir/skills/implement/references/verify-fail-loop.md"
-    lifecycle_general_file="$plugin_dir/skills/review-general/SKILL.md"
+    lifecycle_general_file="$plugin_dir/skills/eagle-reviewer/SKILL.md"
 
     lifecycle_risk_ok=true
-    for risk_check in       "$lifecycle_implement_skill|do not overthink"       "$lifecycle_implement_skill|Stay focused on the task at hand"       "$lifecycle_general_file|Stay focused on the task at hand; do not overthink."       "$lifecycle_implement_skill|\`Low\`"       "$lifecycle_implement_skill|\`Moderate\`"       "$lifecycle_implement_skill|\`High\`"       "$lifecycle_implement_skill|never by line-count thresholds"       "$lifecycle_implement_skill|out of delta"       "$lifecycle_implement_skill|Follow-up reviewers judge only that range"       "$lifecycle_implement_skill|never tight polling"       "$plugin_dir/skills/implement/references/supervision.md|Expectations come from observation, not fixed numbers."       "$plugin_dir/skills/implement/references/adapter-codex.md|explicit \`timeout_ms\`"       "$plugin_dir/skills/implement-code/SKILL.md|never end your turn while a process you started is still running"       "$plugin_dir/skills/implement-address/SKILL.md|never end your turn while a process you started is still running"       "$plugin_dir/skills/verify/SKILL.md|never end your turn while a process you started is still running"       "$lifecycle_implement_skill|2–3 parallel \`review-general\`"       "$lifecycle_general_file|**Simplicity & scope**"       "$lifecycle_general_file|**Security**"       "$lifecycle_general_file|**Quality & correctness**"; do
+    for risk_check in       "$lifecycle_implement_skill|do not overthink"       "$lifecycle_implement_skill|Stay focused on the task at hand"       "$lifecycle_general_file|Stay focused on the task at hand; do not overthink."       "$lifecycle_implement_skill|\`Low\`"       "$lifecycle_implement_skill|\`Moderate\`"       "$lifecycle_implement_skill|\`High\`"       "$lifecycle_implement_skill|never by line-count thresholds"       "$lifecycle_implement_skill|out of delta"       "$lifecycle_implement_skill|Follow-up reviewers judge only that range"       "$lifecycle_implement_skill|never tight polling"       "$plugin_dir/skills/implement/references/supervision.md|Expectations come from observation, not fixed numbers."       "$plugin_dir/skills/implement/references/adapter-codex.md|explicit \`timeout_ms\`"       "$plugin_dir/skills/forge-author/SKILL.md|never end your turn while a process you started is still running"       "$plugin_dir/skills/wrench-revisions/SKILL.md|never end your turn while a process you started is still running"       "$plugin_dir/skills/scout-verifier/SKILL.md|never end your turn while a process you started is still running"       "$lifecycle_implement_skill|2–3 parallel \`eagle-reviewer\`"       "$lifecycle_general_file|**Simplicity & scope**"       "$lifecycle_general_file|**Security**"       "$lifecycle_general_file|**Quality & correctness**"; do
       if ! rg -Fq -- "${risk_check#*|}" "${risk_check%%|*}"; then
         echo "  ERROR: Risk/complexity or general-review invariant missing from $(basename "$(dirname "${risk_check%%|*}")"): ${risk_check#*|}"
         ERRORS=$((ERRORS + 1))
@@ -804,11 +807,11 @@ PYEOF
       fi
     done
     if [ "$lifecycle_risk_ok" = true ]; then
-      echo "  OK: Risk/complexity scaling, anti-overthinking posture, unified review-general (simplicity/security/quality), and 2-round cap enforced"
+      echo "  OK: Risk/complexity scaling, anti-overthinking posture, unified eagle-reviewer (simplicity/security/quality), and 2-round cap enforced"
     fi
 
     lifecycle_verify_merge_ok=true
-    for vm_check in       "$lifecycle_verify_loop_ref|Allow at most 2 FAIL → address → re-verify cycles; on a third FAIL, do not address again"       "$lifecycle_verify_loop_ref|failed-scenarios="       "$lifecycle_implement_skill|Payload: <pr-number> risk=<Low|Moderate|High> [failed-scenarios=<names>]"       "$lifecycle_implement_skill|never re-classify"       "$lifecycle_implement_skill|never spawn \`verify\` just to re-run unit tests"       "$lifecycle_implement_skill|verify: skipped (no live surface)"       "$lifecycle_verify_file|Automated test suites are not your job."       "$lifecycle_verify_file|**Data"       "$lifecycle_verify_file|**CLI"       "$lifecycle_verify_file|**Frontend"       "$lifecycle_verify_file|screenshots"       "$lifecycle_verify_file|Verified-Head: <full-head-sha>"       "$lifecycle_verify_file|git merge-base"       "$lifecycle_verify_file|return **PARTIAL** citing the merge-base SHA"       "$lifecycle_implement_skill|Evaluate and execute the canonical \`merge-pr\` skill inline against \`<pr-number>\`; do not spawn a child for it."       "$lifecycle_merge_file|follow the target project's rules"       "$lifecycle_merge_file|Ready for Human Merge"       "$lifecycle_merge_file|--match-head-commit"; do
+    for vm_check in       "$lifecycle_verify_loop_ref|Allow at most 2 FAIL → address → re-verify cycles; on a third FAIL, do not address again"       "$lifecycle_verify_loop_ref|failed-scenarios="       "$lifecycle_implement_skill|Payload: <pr-number> risk=<Low|Moderate|High> [failed-scenarios=<names>]"       "$lifecycle_implement_skill|never re-classify"       "$lifecycle_implement_skill|never spawn \`scout-verifier\` just to re-run unit tests"       "$lifecycle_implement_skill|verify: skipped (no live surface)"       "$lifecycle_verify_file|Automated test suites are not your job."       "$lifecycle_verify_file|**Data"       "$lifecycle_verify_file|**CLI"       "$lifecycle_verify_file|**Frontend"       "$lifecycle_verify_file|screenshots"       "$lifecycle_verify_file|Verified-Head: <full-head-sha>"       "$lifecycle_verify_file|git merge-base"       "$lifecycle_verify_file|return **PARTIAL** citing the merge-base SHA"       "$lifecycle_implement_skill|Evaluate and execute the canonical \`merge-pr\` skill inline against \`<pr-number>\`; do not spawn a child for it."       "$lifecycle_merge_file|follow the target project's rules"       "$lifecycle_merge_file|Ready for Human Merge"       "$lifecycle_merge_file|--match-head-commit"; do
       if ! rg -Fq -- "${vm_check#*|}" "${vm_check%%|*}"; then
         echo "  ERROR: Verification or inline merge invariant missing from $(basename "$(dirname "${vm_check%%|*}")"): ${vm_check#*|}"
         ERRORS=$((ERRORS + 1))
@@ -881,7 +884,7 @@ PYEOF
     fi
 
     description_shape_ok=true
-    for shape_file in "plugins/bootstrap-docs/skills/bootstrap-docs/assets/standards-pr-template.md" "$plugin_dir/skills/implement-code/references/pr-description.md"; do
+    for shape_file in "plugins/bootstrap-docs/skills/bootstrap-docs/assets/standards-pr-template.md" "$plugin_dir/skills/forge-author/references/pr-description.md"; do
       shape_visible=$(lifecycle_details_lines outside "$shape_file")
       shape_collapsed=$(lifecycle_details_lines rendered "$shape_file")
       if ! printf '%s' "$shape_visible" | rg -Fq '*(agent-drafted lead)*' || \
@@ -896,10 +899,10 @@ PYEOF
       fi
     done
     if [ "$description_shape_ok" = true ]; then
-      echo "  OK: PR standards template and implement-code fallback specify the collapsed description shape"
+      echo "  OK: PR standards template and forge-author fallback specify the collapsed description shape"
     fi
 
-    # Specs are the shared conceptual model: bootstrap-docs templates are authoritative; review-docs checks them.
+    # Specs are the shared conceptual model: bootstrap-docs templates are authoritative; atlas-docs checks them.
     spec_dir="plugins/bootstrap-docs/skills/bootstrap-docs"
     spec_ok=true
     for spec_template in "$spec_dir/assets/product-spec-template.md" "$spec_dir/assets/technical-spec-template.md"; do
@@ -925,14 +928,14 @@ PYEOF
       ERRORS=$((ERRORS + 1))
       spec_ok=false
     fi
-    if ! rg -Fq 'Glossary terms that no longer appear in the covered code' "$plugin_dir/skills/review-docs/SKILL.md" || \
-      rg -qi 'Last Updated|bidirectional|reciprocated' "$plugin_dir/skills/review-docs/SKILL.md"; then
-      echo "  ERROR: review-docs must check spec glossary terms against covered code and must not check Last Updated or two-way links"
+    if ! rg -Fq 'Glossary terms that no longer appear in the covered code' "$plugin_dir/skills/atlas-docs/SKILL.md" || \
+      rg -qi 'Last Updated|bidirectional|reciprocated' "$plugin_dir/skills/atlas-docs/SKILL.md"; then
+      echo "  ERROR: atlas-docs must check spec glossary terms against covered code and must not check Last Updated or two-way links"
       ERRORS=$((ERRORS + 1))
       spec_ok=false
     fi
     if [ "$spec_ok" = true ]; then
-      echo "  OK: spec templates carry the shared-model sections and review-docs checks spec vocabulary"
+      echo "  OK: spec templates carry the shared-model sections and atlas-docs checks spec vocabulary"
     fi
 
     # Instruction files stay small: bootstrap-docs creates no per-folder index pairs, imports AGENTS.md everywhere, and migrates without unconfirmed deletes.
@@ -985,9 +988,9 @@ PYEOF
       echo "  OK: bootstrap-docs keeps instruction files small, imports @AGENTS.md everywhere, and migrates only confirmed changes"
     fi
 
-    if ! sed -n '/^### Step 4: Verify and Self-Review$/,/^### Step 5: /p' "$plugin_dir/skills/implement-code/SKILL.md" | rg -Fq 'Run `docs-check` with lint when the project has a `docs-check.toml`.' || \
-      ! rg -Fq 'Use the existing `docs-check` result for the reviewed head when the project has a `docs-check.toml`.' "$plugin_dir/skills/review-docs/SKILL.md"; then
-      echo "  ERROR: implement-code Step 4 must run docs-check with lint, and review-docs must use its reviewed-head result, when the project has a docs-check.toml"
+    if ! sed -n '/^### Step 4: Verify and Self-Review$/,/^### Step 5: /p' "$plugin_dir/skills/forge-author/SKILL.md" | rg -Fq 'Run `docs-check` with lint when the project has a `docs-check.toml`.' || \
+      ! rg -Fq 'Use the existing `docs-check` result for the reviewed head when the project has a `docs-check.toml`.' "$plugin_dir/skills/atlas-docs/SKILL.md"; then
+      echo "  ERROR: forge-author Step 4 must run docs-check with lint, and atlas-docs must use its reviewed-head result, when the project has a docs-check.toml"
       ERRORS=$((ERRORS + 1))
     else
       echo "  OK: the writer owns docs-check and docs review uses its result"
@@ -1013,19 +1016,19 @@ PYEOF
       ! printf '%s\n' "$verify_step2" | lifecycle_details_lines outside - | rg -Fq '### Verdict:' || \
       ! printf '%s\n' "$verify_step2" | lifecycle_details_lines outside - | rg -Fq 'Verified-Head:' || \
       ! rg -Fq 'keeping `### Verdict:` and `Verified-Head:` **outside** `<details>`' "$lifecycle_verify_file"; then
-      echo "  ERROR: verify must keep Verdict and Verified-Head lines outside <details> and collapse evidence"
+      echo "  ERROR: scout-verifier must keep Verdict and Verified-Head lines outside <details> and collapse evidence"
       ERRORS=$((ERRORS + 1))
       verify_record_ok=false
     fi
     if ! rg -Fq 'Compare each change the PR description claims with `gh pr diff <number>`' "$lifecycle_verify_file" || \
       ! rg -q '^### Claim Mismatches$' "$lifecycle_verify_file" || \
       ! rg -Fq 'fix any `Claim Mismatches` via `gh pr edit --body-file`' "$lifecycle_implement_skill"; then
-      echo "  ERROR: verify must report PR-description claims absent from the diff, and implement must correct them before merge"
+      echo "  ERROR: scout-verifier must report PR-description claims absent from the diff, and implement must correct them before merge"
       ERRORS=$((ERRORS + 1))
       verify_record_ok=false
     fi
     if [ "$verify_record_ok" = true ]; then
-      echo "  OK: verify keeps Verdict and Verified-Head outside <details> and checks description claims against the diff"
+      echo "  OK: scout-verifier keeps Verdict and Verified-Head outside <details> and checks description claims against the diff"
     fi
 
     issue_collapse_ok=true
@@ -1061,25 +1064,25 @@ PYEOF
     fi
 
     lifecycle_inline_slice_invalid=false
-    for lifecycle_reviewer in review-general review-docs; do
+    for lifecycle_reviewer in eagle-reviewer atlas-docs; do
       if ! rg -Fq 'judge against **this PR'"'"'s stated slice scope**' "$plugin_dir/skills/$lifecycle_reviewer/SKILL.md"; then
         echo "  ERROR: $lifecycle_reviewer must scope Part of #N reviews to the PR's stated slice scope"
         ERRORS=$((ERRORS + 1))
         lifecycle_inline_slice_invalid=true
       fi
     done
-    if ! rg -Fq 'stating this slice'"'"'s scope and deferred parent-issue items' "$plugin_dir/skills/implement-code/SKILL.md"; then
-      echo "  ERROR: implement-code must state Part of #N slice scope and deferred items in the PR description"
+    if ! rg -Fq 'stating this slice'"'"'s scope and deferred parent-issue items' "$plugin_dir/skills/forge-author/SKILL.md"; then
+      echo "  ERROR: forge-author must state Part of #N slice scope and deferred items in the PR description"
       ERRORS=$((ERRORS + 1))
       lifecycle_inline_slice_invalid=true
     fi
-    if ! rg -Fq 'Use the inline findings supplied in the prompt when orchestrated' "$plugin_dir/skills/implement-address/SKILL.md"; then
-      echo "  ERROR: implement-address must consume inline findings when orchestrated"
+    if ! rg -Fq 'Use the inline findings supplied in the prompt when orchestrated' "$plugin_dir/skills/wrench-revisions/SKILL.md"; then
+      echo "  ERROR: wrench-revisions must consume inline findings when orchestrated"
       ERRORS=$((ERRORS + 1))
       lifecycle_inline_slice_invalid=true
     fi
-    if ! rg -Fq 'verify **this slice'"'"'s stated scope and changed behavior**' "$plugin_dir/skills/verify/SKILL.md"; then
-      echo "  ERROR: verify must scope Part of #N checks to the PR's stated slice scope and changed behavior"
+    if ! rg -Fq 'verify **this slice'"'"'s stated scope and changed behavior**' "$plugin_dir/skills/scout-verifier/SKILL.md"; then
+      echo "  ERROR: scout-verifier must scope Part of #N checks to the PR's stated slice scope and changed behavior"
       ERRORS=$((ERRORS + 1))
       lifecycle_inline_slice_invalid=true
     fi

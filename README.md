@@ -195,7 +195,7 @@ Each OpenCode v2 plugin registers its public skills (selectable via the `skill` 
 /refine-issue #42
 ```
 
-Internal lifecycle worker skills (`implement-code`, `implement-address`, `review-general`, `review-docs`, `verify`) set `opencode/autoinvoke: false` so they stay out of top-level auto-discovery while spawned subagents load them explicitly by ID via `skill`.
+Internal lifecycle worker skills (`forge-author`, `wrench-revisions`, `eagle-reviewer`, `atlas-docs`, `scout-verifier`) set `opencode/autoinvoke: false` so they stay out of top-level auto-discovery while spawned subagents load them explicitly by ID via `skill`.
 
 ## Update Claude Code Plugins
 
@@ -234,24 +234,34 @@ Provides a shared lifecycle orchestrator, a rule-guided merge skill, two coding/
 
 | Role | Description |
 |-------|-------------|
-| `implement-code` | Explore codebase, plan, write outcome-based tests covering new/changed behavior, implement, self-review, commit, create PR, and address review findings in Continuation Mode. |
-| `implement-address` | Standalone or fresh addresser for pre-existing PRs where no `implement-code` author child exists in the session. |
-| `verify` | Real-world verification worker that inspects and exercises the actual built work (data outputs/shapes, CLI execution, frontend navigation & screenshots, live services) in parallel with `review-docs` when a live/observable surface changed. |
+| `forge-author` | Explore codebase, plan, write outcome-based tests covering new/changed behavior, implement, self-review, commit, create PR, and address review findings in Continuation Mode. |
+| `wrench-revisions` | Standalone or fresh addresser for pre-existing PRs where no `forge-author` author child exists in the session. |
+| `scout-verifier` | Real-world verification worker that inspects and exercises the actual built work (data outputs/shapes, CLI execution, frontend navigation & screenshots, live services) in parallel with `atlas-docs` when a live/observable surface changed. |
 
 **Review roles:**
 
 | Role | Focus |
 |-------|-------|
-| `review-general` | Unified holistic reviewer covering **security**, **simplicity**, and **quality**. Defaults to 1 instance; scales to 2–3 parallel instances splitting surface area or focus only for very large/complex changes. |
-| `review-docs` | Reviews docs and specs in parallel with verification when needed. For Low changes confined to docs, skill wording or tests, the general reviewer also covers docs unless the project requires an independent docs reviewer. |
+| `eagle-reviewer` | Unified holistic reviewer covering **security**, **simplicity**, and **quality**. Defaults to 1 instance; scales to 2–3 parallel instances splitting surface area or focus only for very large/complex changes. |
+| `atlas-docs` | Reviews docs and specs in parallel with verification when needed. For Low changes confined to docs, skill wording or tests, the general reviewer also covers docs unless the project requires an independent docs reviewer. |
 
-The orchestrator spawns fresh generic isolated children for each new role while reusing existing children via continuations across addressing (`implement-code` Continuation Mode), Round 2 delta reviews, clarifications, and Phase-5 re-checks; Phase 6 `merge-pr` runs completely inline without spawning a subagent. Delegation uses progressive disclosure through `references/adapter-*.md` files (Claude Code, Codex, OpenCode v2, Antigravity `agy`, Pi, generic), explicitly pinning balanced models (`sonnet` in Claude Code, `medium` reasoning effort in Codex, `lifecycle-balanced` / `balancedModel` in OpenCode v2, `flash` in Antigravity). Effort is scaled by **risk and complexity** (`Low` / `Moderate` / `High`) rather than LOC line counts, with explicit instructions across every role to stay focused on the task at hand and not overthink things (`Low`: 1 round max; `Moderate`/`High`: 2 rounds max, with Round 2 running only when Round 1 accepted at least one `Action Required` defect).
+**Upgrading to 4.8.0.** The public `implement` and `merge-pr` commands are unchanged. Update any custom worker prompts or paths using this map. Only the new internal IDs are installed. The ledger can still read earlier IDs.
+
+| Previous worker | Current worker |
+|---|---|
+| `implement-code` | `forge-author` |
+| `implement-address` | `wrench-revisions` |
+| `review-general` | `eagle-reviewer` |
+| `review-docs` | `atlas-docs` |
+| `verify` | `scout-verifier` |
+
+The orchestrator spawns fresh generic isolated children for each new role while reusing existing children via continuations across addressing (`forge-author` Continuation Mode), Round 2 delta reviews, clarifications, and Phase-5 re-checks; Phase 6 `merge-pr` runs completely inline without spawning a subagent. Delegation uses progressive disclosure through `references/adapter-*.md` files (Claude Code, Codex, OpenCode v2, Antigravity `agy`, Pi, generic), explicitly pinning balanced models (`sonnet` in Claude Code, `medium` reasoning effort in Codex, `lifecycle-balanced` / `balancedModel` in OpenCode v2, `flash` in Antigravity). Effort is scaled by **risk and complexity** (`Low` / `Moderate` / `High`) rather than LOC line counts, with explicit instructions across every role to stay focused on the task at hand and not overthink things (`Low`: 1 round max; `Moderate`/`High`: 2 rounds max, with Round 2 running only when Round 1 accepted at least one `Action Required` defect).
 
 Pi delegates receive the skill and fresh context through the installed tool schema plus an explicit skill file to read. OpenCode uses foreground calls for noninteractive runs. A background receipt needs a matching completion before review can proceed.
 
 The PR and delegation prompts carry the run state. The author explores and reproduces problems. Writers reuse passing focused checks while the command, relevant inputs and environment stay unchanged. Reviewers compare compatibility with existing callers and stored data. The candidate merge commit gets each required check once in its required environment. Corrections use focused checks and isolated failure diagnosis. The first runnable integration slice exercises a real user interaction. Phase 5 can overlap final writer checks with independent verification and docs review on a stable head. It serializes conflicting work and skips live verification when the change has no live surface. Otherwise the verifier reports its verdict and tested commit. Phase 6 runs `merge-pr` inline under the project's rules. The orchestrator updates one collapsed ledger per PR on resume. It separates elapsed time, check durations and external waits, and records observed models and effort by role, accepted findings and verification cycles.
 
-On Pi and OpenCode the optional [ledger collector](plugins/implement-lifecycle/skills/implement/references/run-ledger.md) summarizes local parent and child events using Python 3. It reports shell check candidates without commands or output. The orchestrator reconciles these lower bounds with worker reports.
+On Pi and OpenCode the optional [ledger collector](plugins/implement-lifecycle/skills/implement/references/run-ledger.md) summarizes local parent and child events using Python 3. It compares requested worker IDs with successful skill reads or calls, marks missing evidence unknown and reports shell check candidates without commands or output. The orchestrator reconciles these lower bounds with worker reports.
 
 Enforced target-repository constraints bind policy over bundled fallbacks. Optional OpenAI `agents/openai.yaml` metadata supplies Codex presentation and invocation policy (no custom Pi agent templates). Skill instructions are bounded to `34 KB` total across all 7 skills (`11.5 KB` for `implement`) enforced by `validate-all.sh`; rare-path guidance lives in skill-local `references/` files. Reviewers return findings cleanly (`Action Required`, `Recommended`, `Minor`, `Summary`) and post nothing themselves; the orchestrator publishes one comment per round, using a single line for clean reviews or a findings table with any supporting reasoning collapsed under `<details>`. PR descriptions, review comments, verification evidence, and run ledgers keep only actionable summaries visible and collapse detail under `<details>`. Verification flags claimed changes absent from the diff so the orchestrator corrects them before merge.
 
