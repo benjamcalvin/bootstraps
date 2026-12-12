@@ -1,9 +1,9 @@
 ---
-name: implement-code
+name: forge-author
 description: "Delegated implement-lifecycle worker: plan, test, implement, open a PR, and address review findings in continuation mode."
 license: MIT
 metadata:
-  version: "2.4.0"
+  version: "4.8.0"
   tags: ["implement", "code", "pr", "subagent"]
   author: benjamcalvin
   opencode/autoinvoke: false

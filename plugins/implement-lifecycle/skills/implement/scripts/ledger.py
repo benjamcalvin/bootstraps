@@ -9,7 +9,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-ROLE = re.compile(r"\b(implement-code|implement-address|review-general|review-docs|verify)\b")
+WORKERS = ("forge-author", "wrench-revisions", "eagle-reviewer", "atlas-docs", "scout-verifier",
+           "implement-code", "implement-address", "review-general", "review-docs", "verify")
+LIFECYCLE_SKILLS = WORKERS + ("implement", "merge-pr")
 CHECK = re.compile(
     r"(?:^|[;&|\n])\s*(?:(?:[\w.-]+=\S+|(?:/usr/bin/)?time(?: -[lp])?|timeout\s+\S+|uv run|--frozen|"
     r"python[.\d]* -m|node|npx)\s+)*"
@@ -18,6 +20,18 @@ CHECK = re.compile(
     r"(?:npm|pnpm|yarn|mise|make|go|cargo|bun)(?:\s+(?:run|--filter \S+))*\s+"
     r"(test|check|lint|typecheck|build|e2e))(?=$|[\s;&|:])"
 )
+
+
+def launch_role(args):
+    skill = (args.get("options") or {}).get("skill") or args.get("skill")
+    if not skill:
+        prompt = args.get("prompt") or args.get("task") or ""
+        match = re.match(r'^\s*(?:Use the skill tool to )?load "([^"]+)"', prompt)
+        if not match:
+            match = re.match(r"^\s*First read (?:[^\n]*?/)?([^/\s]+)/SKILL\.md\b", prompt)
+        if match:
+            skill = match[1]
+    return skill if skill in WORKERS else "unknown"
 
 
 def identifier(value):
@@ -83,7 +97,7 @@ def opencode_events(source, report):
 
 def opencode_call(part, report):
     with record_gaps(report):
-        if part.get("name") not in ("shell", "bash", "subagent"):
+        if part.get("name") not in ("shell", "bash", "subagent", "skill"):
             return
         state, time = part["state"], part.get("time", {})
         if time.get("ran") is None and state.get("status") != "completed":
@@ -95,7 +109,9 @@ def opencode_call(part, report):
                    ts=time.get("ran"))
         status = state.get("status")
         error = True if status == "error" else None
-        if status == "completed" and isinstance(meta.get("exit"), int):
+        if status == "completed" and part["name"] == "skill":
+            error = False
+        elif status == "completed" and isinstance(meta.get("exit"), int):
             error = meta["exit"] != 0
         yield dict(tool, type="tool_execution_end", ts=time.get("completed"),
                    isError=error, result={"details": meta})
@@ -114,6 +130,8 @@ def collect(harness, source):
             continue
         seen.add(source)
         session = dict(role=role, models=[], checks=[], shells=0)
+        if role != "implement":
+            session.update(loaded_skills=[], skill_match="unknown")
         report["sessions"].append(session)
         calls, times = {}, []
         with record_gaps(report):
@@ -168,9 +186,7 @@ def account(call, report, session, pending, roles, commands):
             return
         report["delegations"] += 1
         details = call.get("details", {})
-        skill = (args.get("options") or {}).get("skill") or args.get("skill")
-        match = ROLE.search(skill or args.get("prompt") or args.get("task") or "")
-        role = match[1] if match else "unknown"
+        role = launch_role(args)
         if args.get("action") == "resume":
             previous = args.get("id") or args.get("runId") or Path(args.get("dir") or "").name
             matches = [v for k, v in roles.items() if previous and k.startswith(previous)]
@@ -187,6 +203,17 @@ def account(call, report, session, pending, roles, commands):
             report["gaps"] += 1
         for child in filter(None, children):
             pending.setdefault(child, role)
+    elif name in ("read", "skill") and "loaded_skills" in session and call.get("error") is False:
+        if name == "read":
+            path = Path(args.get("path") or "")
+            skill = path.parent.name if path.name == "SKILL.md" else None
+        else:
+            skill = args.get("id")
+        loaded = session["loaded_skills"]
+        if skill in LIFECYCLE_SKILLS and skill not in loaded:
+            loaded.append(skill)
+            if session["role"] != "unknown":
+                session["skill_match"] = "match" if loaded == [session["role"]] else "mismatch"
     elif name in ("bash", "shell"):
         session["shells"] += 1
         command = args.get("command", "")

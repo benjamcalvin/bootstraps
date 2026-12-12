@@ -1,0 +1,6 @@
+interface:
+  display_name: "Scout Verifier"
+  short_description: "Real-world verification of a pull request"
+  default_prompt: "Use $implement-lifecycle:scout-verifier to perform real-world verification by inspecting and exercising this pull request's actual built work."
+policy:
+  allow_implicit_invocation: false

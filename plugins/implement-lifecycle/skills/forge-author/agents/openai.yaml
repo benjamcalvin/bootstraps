@@ -1,0 +1,6 @@
+interface:
+  display_name: "Forge Author"
+  short_description: "Implement code and create a pull request"
+  default_prompt: "Use $implement-lifecycle:forge-author to implement this delegated task and create a pull request."
+policy:
+  allow_implicit_invocation: false
