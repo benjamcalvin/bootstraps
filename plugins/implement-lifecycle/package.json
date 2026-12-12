@@ -1,6 +1,6 @@
 {
   "name": "implement-lifecycle",
-  "version": "4.6.1",
+  "version": "4.6.2",
   "description": "Harness-neutral implementation lifecycle with adversarial PR review",
   "private": true,
   "type": "module",

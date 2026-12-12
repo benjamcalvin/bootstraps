@@ -532,8 +532,8 @@ PYEOF
       lifecycle_mapping_invalid=true
     fi
     if ! sed -n '/^```json$/,/^```$/p' "$pi_adapter_file" | sed '1d;$d' |
-      jq -se 'length == 1 and (.[0] | .agent == "delegate" and .options.skill == "implement-code" and .options.context == "fresh" and (.task | contains("SKILL.md")))' >/dev/null; then
-      echo "  ERROR: Pi launch example must select a fresh delegate and supply the skill and file path"
+      jq -se 'length == 1 and (.[0] | .agent == "delegate" and .async == true and .options.skill == "implement-code" and .options.context == "fresh" and (.task | contains("SKILL.md")))' >/dev/null; then
+      echo "  ERROR: Pi launch example must select a resumable fresh delegate and supply the skill and file path"
       ERRORS=$((ERRORS + 1))
       lifecycle_mapping_invalid=true
     fi
