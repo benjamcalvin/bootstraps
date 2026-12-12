@@ -1,7 +1,7 @@
 {
   "name": "implement-lifecycle",
   "description": "Cross-client implementation lifecycle with adversarial PR review — plan, implement, PR, review/address loop, verify, merge",
-  "version": "4.6.2",
+  "version": "4.7.0",
   "author": {
     "name": "benjamcalvin"
   },

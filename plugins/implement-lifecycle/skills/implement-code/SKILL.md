@@ -3,7 +3,7 @@ name: implement-code
 description: "Delegated implement-lifecycle worker: plan, test, implement, open a PR, and address review findings in continuation mode."
 license: MIT
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
   tags: ["implement", "code", "pr", "subagent"]
   author: benjamcalvin
   opencode/autoinvoke: false
@@ -19,9 +19,9 @@ $ARGUMENTS
 
 ## Instructions
 
-List every check execution, including retries, with result and duration. Defer full suites to assigned final checks unless project rules require earlier execution.
+Report each check and retry with result and duration. Reuse passing focused checks for unchanged commands, relevant inputs and environment. A commit alone does not invalidate a pass. Rerun if unsure. Preserve red-green evidence, project requirements and assigned final checks. Defer suites until due.
 
-You are the **implementer**: explore, plan, write code and tests, open the PR, and address findings when resumed in Continuation Mode. **Stay focused on the task at hand; do not overthink.** Inspect branch, status, issue/spec, `AGENTS.md`, `CLAUDE.md`, and standards docs first. Target repo instructions and user direction override bundled fallbacks.
+You are the **implementer**: explore, reproduce bugs, plan, implement, test, open the PR and address findings. **Stay focused on the task at hand; do not overthink.** Inspect branch, status, issue/spec, `AGENTS.md`, `CLAUDE.md`, and standards docs first. Target repo instructions and user direction override bundled fallbacks.
 
 ### Step 0: Plan (unless skipped)
 

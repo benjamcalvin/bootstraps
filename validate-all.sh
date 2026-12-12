@@ -601,6 +601,21 @@ PYEOF
       echo "  OK: Pi package metadata exposes skills without runtime dependencies and version is in sync ($version)"
     fi
 
+    if ! python3 -B "$plugin_dir/skills/implement/scripts/test_ledger.py"; then
+      echo "  ERROR: Lifecycle event accounting failed"
+      ERRORS=$((ERRORS + 1))
+    fi
+    for writer in implement-code implement-address; do
+      if ! rg -Fq 'Reuse passing focused checks for unchanged commands, relevant inputs and environment' "$plugin_dir/skills/$writer/SKILL.md"; then
+        echo "  ERROR: $writer must reuse valid focused checks"
+        ERRORS=$((ERRORS + 1))
+      fi
+    done
+    if ! rg -Fq 'persisted representations and errors' "$plugin_dir/skills/review-general/SKILL.md"; then
+      echo "  ERROR: General review must compare compatibility"
+      ERRORS=$((ERRORS + 1))
+    fi
+
     lifecycle_reviewer_contract_missing=false
     for lifecycle_reviewer in review-general review-docs; do
       if ! rg -Fq 'Do not modify the reviewed codebase.' "$plugin_dir/skills/$lifecycle_reviewer/SKILL.md" || \
@@ -678,8 +693,8 @@ PYEOF
     if rg -q 'Phase 4\.5|Docs Compliance Gate|lifecycle-docs-gate' "$lifecycle_implement_skill" ||       sed -n '/^#### Step A/,/^#### Step B/p' "$lifecycle_implement_skill" | rg -Fq 'review-docs'; then
       echo "  ERROR: implement must not retain Phase 4.5 or place review-docs inside Phase 4 Step A"
       ERRORS=$((ERRORS + 1))
-    elif ! sed -n '/^### Phase 5/,/^### Phase 6/p' "$lifecycle_implement_skill" | rg -Fq 'Run **Verification** and **Docs Review** **in parallel**' ||       ! sed -n '/^### Phase 5/,/^### Phase 6/p' "$lifecycle_implement_skill" | rg -Fq 'review-docs'; then
-      echo "  ERROR: implement Phase 5 must run review-docs in parallel with verification"
+    elif ! sed -n '/^### Phase 5/,/^### Phase 6/p' "$lifecycle_implement_skill" | rg -Fq 'Run **Verification** and **Docs Review** **in parallel** with outstanding writer final checks' ||       ! sed -n '/^### Phase 5/,/^### Phase 6/p' "$lifecycle_implement_skill" | rg -Fq 'review-docs'; then
+      echo "  ERROR: implement Phase 5 must overlap independent writer checks with docs and verification"
       ERRORS=$((ERRORS + 1))
     else
       echo "  OK: Docs review runs in Phase 5 in parallel with verification; no standalone docs gate"

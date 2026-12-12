@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `implement-lifecycle` 4.7.0 adds an optional local Pi and OpenCode ledger collector. Authors handle reproduction and reuse unchanged focused checks. Reviewers check compatibility. Independent writer gates can overlap verification and docs review on a stable head.
+
 - `implement-lifecycle` 4.6.2 uses Pi async run IDs for resumable delegates and distinguishes them from foreground session IDs.
 
 - `implement-lifecycle` 4.6.1 fixes Pi worker skill discovery and OpenCode foreground completion handling. It checks review headings before decisions, reserves suites for writers or CI and reconciles ledger counts with individual executions.
