@@ -46,12 +46,12 @@ Keep state in context, never scratch files. Recover child handles, model/effort,
 
 ### Writer handoff
 
-Append to **every** writer prompt, including continuations, corrections and final checks. Fill from prior attempts.
+Append to every writer prompt, including corrections and final checks. Use the latest attempt.
 
 ```text
 <repo, focused commands, required gates and timing> Defer suites to final checks unless required earlier.
 Receipt: <command, result, tested tree, inputs, environment or none>
-Decision: <cite pass or run when due, and why>. Before and after commit/amend, compare final tree and inputs to latest pass. If command, inputs and environment match, cite it and stop that check. Rerun on change, doubt or any required fresh gate. A commit alone needs no repeat.
+Decision: <cite pass or run when due, and why>. Compare tree and inputs before and after commit or amend. Cite a focused check without repeating it only if the latest applicable attempt passed, no failure of that check remains unresolved, command, inputs and environment match, and no fresh gate is due. Rerun on changed or uncertain inputs or when required.
 ```
 
 ### Entry Point

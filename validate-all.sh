@@ -608,8 +608,9 @@ PYEOF
       echo "  ERROR: Lifecycle event accounting failed"
       ERRORS=$((ERRORS + 1))
     fi
-    for writer in forge-author wrench-revisions; do
-      if ! rg -Fq 'before and after commit or amend' "$plugin_dir/skills/$writer/SKILL.md" || \
+    for writer in implement forge-author wrench-revisions; do
+      if ! rg -Fq 'Cite a focused check without repeating it only if the latest applicable attempt passed, no failure of that check remains unresolved, command, inputs and environment match, and no fresh gate is due.' "$plugin_dir/skills/$writer/SKILL.md" || \
+        ! rg -Fq 'before and after commit or amend' "$plugin_dir/skills/$writer/SKILL.md" || \
         ! rg -Fq 'Rerun on changed or uncertain inputs' "$plugin_dir/skills/$writer/SKILL.md"; then
         echo "  ERROR: $writer must reuse valid focused checks"
         ERRORS=$((ERRORS + 1))

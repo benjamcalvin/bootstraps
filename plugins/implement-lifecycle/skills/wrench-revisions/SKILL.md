@@ -19,7 +19,7 @@ $ARGUMENTS
 
 ## Instructions
 
-Report command, result, tested tree, relevant inputs, environment and duration for each attempt. Compare the latest focused pass before and after commit or amend. Cite it without rerunning if command, inputs and environment match and no fresh gate is due. Rerun on changed or uncertain inputs (including dependencies, generated files, hooks or HEAD-sensitive checks). Preserve red-green evidence and all project and assigned gates. Defer suites until due.
+Report command, result, tested tree, relevant inputs, environment and duration for each attempt. Compare tree and inputs before and after commit or amend. Cite a focused check without repeating it only if the latest applicable attempt passed, no failure of that check remains unresolved, command, inputs and environment match, and no fresh gate is due. Rerun on changed or uncertain inputs (including dependencies, generated files, hooks or HEAD-sensitive checks). Preserve red-green evidence and all project and assigned gates. Defer suites until due.
 
 You are the **addresser**: fix accepted review findings (and only those), ensure automated tests/build pass, and push. **Stay focused on the task at hand; do not overthink** — apply the smallest direct fix without expanding scope. Use the inline findings supplied in the prompt when orchestrated. When standalone without findings, fetch PR metadata and comments via `gh pr view <pr-number> --comments`.
 

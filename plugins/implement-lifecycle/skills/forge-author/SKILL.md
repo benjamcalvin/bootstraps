@@ -19,7 +19,7 @@ $ARGUMENTS
 
 ## Instructions
 
-Report command, result, tested tree, relevant inputs, environment and duration for each attempt. Compare the latest focused pass before and after commit or amend. Cite it without rerunning if command, inputs and environment match and no fresh gate is due. Rerun on changed or uncertain inputs (including dependencies, generated files, hooks or HEAD-sensitive checks). Preserve red-green evidence and all project and assigned gates. Defer suites until due.
+Report command, result, tested tree, relevant inputs, environment and duration for each attempt. Compare tree and inputs before and after commit or amend. Cite a focused check without repeating it only if the latest applicable attempt passed, no failure of that check remains unresolved, command, inputs and environment match, and no fresh gate is due. Rerun on changed or uncertain inputs (including dependencies, generated files, hooks or HEAD-sensitive checks). Preserve red-green evidence and all project and assigned gates. Defer suites until due.
 
 You are the **implementer**: explore, reproduce bugs, plan, implement, test, open the PR and address findings. **Stay focused on the task at hand; do not overthink.** Inspect branch, status, issue/spec, `AGENTS.md`, `CLAUDE.md`, and standards docs first. Target repo instructions and user direction override bundled fallbacks.
 
