@@ -1,29 +1,25 @@
 # Consolidated review comment
 
-Post this once per round. Reviewer findings and each referee decision stay visible; the referee reasoning collapses under `<details>`, with a blank line after `</summary>` so GitHub renders the Markdown inside.
+Post once per round after refereeing. When reviewers found nothing, use only this line, giving the actual next step (or “Review complete” for review-only).
+
+**Review Round <N> — PASS** · <risk> · <count> reviewer(s) · Reviewed `<sha>`. No findings. <Next step>.
+
+Otherwise give each distinct finding one row, including rejected and deferred findings. Include location, impact and the smallest fix. Identify all contributing reviewers. Omit the details block unless a disagreement or trade-off needs explanation.
 
 ```markdown
-## Review Round <N> — Consolidated Review & Referee Decisions
-
-**Reviewers:** <1 general reviewer, or N parallel general reviewers with assigned surface/focus>
-**Risk & complexity:** <Low|Moderate|High> — <brief reason>
+## Review Round <N> — <accepted count> accepted · <risk> · <sha>
 
 ### Reviewer Findings
-#### Reviewer 1 (<Holistic | assigned surface/focus>)
-<returned findings verbatim under their headings>
-#### <Reviewer 2..N — omit if single reviewer; "no findings" when clean>
-
-### Referee Decisions
 | # | Finding | Reviewer | Reviewer Severity | Decision |
 |---|---------|----------|-------------------|----------|
-
-**Findings forwarded to addresser:** <count>
+| 1 | <file:line, impact and remedy> | <focus> | <severity> | <accept / reject / defer> |
 
 <details>
 <summary>Referee reasoning</summary>
 
-| # | Concern (Valid/Unproven) | Reasoning / smallest remedy |
-|---|--------------------------|-----------------------------|
+| # | Reasoning / smallest remedy |
+|---|-----------------------------|
+| 1 | <evidence behind the decision> |
 
 </details>
 ```

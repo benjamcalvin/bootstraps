@@ -13,7 +13,7 @@ Verify the PR in practice by inspecting and exercising the actual built work (us
 $ARGUMENTS
 ```
 
-**Automated test suites are not your job.** Unit/integration suites, linters, and builds were already run by the implementer or CI; do not spend Phase 5 re-running test suites, and never report `PASS` merely because unit tests passed. Your job is **real-world, hands-on verification** using the environment and tools available.
+**Automated test suites are not your job.** The writer or CI owns them. Exercise the real work. Passing tests alone cannot establish PASS.
 
 Parse PR number, `risk=<Low|Moderate|High>` (`Moderate` when absent), and optional `failed-scenarios=` from the prompt; inspect PR metadata, comments, and `--json files` via `gh pr view <number>`. **Stay focused on the task at hand; do not overthink.** For `Part of #N` slice PRs, verify **this slice's stated scope and changed behavior** — never return `PARTIAL` solely because deferred parent-issue items are unbuilt.
 
@@ -35,7 +35,9 @@ Scale hands-on depth to risk and complexity without inventing contrived scenario
 - **`Moderate`** — exercise the primary changed flows and inspect real outputs, UI, or data.
 - **`High`** — exercise changed flows, realistic edge/failure cases, and boundary/state interactions, inspecting resulting data, UI, or state thoroughly.
 - **Re-verification (`failed-scenarios=<names>`):** re-verify the named scenarios (plus sanity-check directly affected output) on the current `headRefOid`.
-- **Exact-head & baseline check:** record `gh pr view <number> --json headRefOid --jq .headRefOid` before starting and re-check afterward (if moved, return **FAIL**). If startup or a live scenario fails for reasons that appear unrelated to the PR, test `git merge-base origin/<base> <head>` in a separate checkout: if the exact failure already reproduces there, return **PARTIAL** citing the merge-base SHA (pre-existing; never mergeable); if introduced by the PR, return **FAIL**. If verification requires unavailable credentials, hardware, or external systems, return **PARTIAL** naming what could not be verified rather than faking live evidence.
+- Record `gh pr view <number> --json headRefOid --jq .headRefOid` before and after. If it moves, discard stale results and request a refresh on the new head.
+- **FAIL** for demonstrated PR defects, even if other scenarios are blocked. List both. For suspected unrelated failures compare `git merge-base origin/<base> <head>` in a separate checkout. If reproduced, return **PARTIAL** citing the merge-base SHA unless a PR defect takes precedence.
+- **PARTIAL** for missing required evidence. Name the unavailable environment, credentials or human check and what would unblock it. A residual PR defect remains FAIL. **PASS** requires all applicable scenarios demonstrated.
 
 ## Steps
 

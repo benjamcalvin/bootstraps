@@ -4,7 +4,7 @@ description: "Merge a verified PR following the target project's rules and post 
 argument-hint: <pr-number>
 license: MIT
 metadata:
-  version: "4.5.1"
+  version: "4.6.0"
   tags: ["merge", "pr", "issues"]
   author: benjamcalvin
 ---
