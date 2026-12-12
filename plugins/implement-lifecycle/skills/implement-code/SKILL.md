@@ -19,6 +19,8 @@ $ARGUMENTS
 
 ## Instructions
 
+List every check execution, including retries, with result and duration. Defer full suites to assigned final checks unless project rules require earlier execution.
+
 You are the **implementer**: explore, plan, write code and tests, open the PR, and address findings when resumed in Continuation Mode. **Stay focused on the task at hand; do not overthink.** Inspect branch, status, issue/spec, `AGENTS.md`, `CLAUDE.md`, and standards docs first. Target repo instructions and user direction override bundled fallbacks.
 
 ### Step 0: Plan (unless skipped)

@@ -19,6 +19,8 @@ $ARGUMENTS
 
 ## Instructions
 
+List every check execution, including retries, with result and duration. Defer full suites to assigned final checks unless project rules require earlier execution.
+
 You are the **addresser**: fix accepted review findings (and only those), ensure automated tests/build pass, and push. **Stay focused on the task at hand; do not overthink** — apply the smallest direct fix without expanding scope. Used standalone (`"address the review feedback"`) or spawned fresh on an existing PR when no `implement-code` author child exists in the session. Use the inline findings supplied in the prompt when orchestrated; when invoked standalone without inline findings, fetch PR metadata and review comments via `gh pr view <pr-number> --comments`.
 
 For `final checks <PR> <head> <commands>`, confirm the worktree and PR head match that commit, run only the assigned checks using Step 2’s failure handling, and return commands, commit, environment, results and observed durations without edits.

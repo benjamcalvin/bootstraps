@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `implement-lifecycle` 4.6.1 fixes Pi worker skill discovery and OpenCode foreground completion handling. It checks review headings before decisions, reserves suites for writers or CI and reconciles ledger counts with individual executions.
+
 - `implement-lifecycle` 4.6.0 centralizes review decisions, assigns required checks at entry and distinguishes defects from missing verification evidence. Clean reviews use one line. Resumed runs update one PR ledger with observed models, check durations, findings and verification outcomes.
 
 - `implement-lifecycle` 4.5.1 fixes how a run drives a Docket task:

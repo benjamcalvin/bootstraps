@@ -531,6 +531,17 @@ PYEOF
       ERRORS=$((ERRORS + 1))
       lifecycle_mapping_invalid=true
     fi
+    if ! sed -n '/^```json$/,/^```$/p' "$pi_adapter_file" | sed '1d;$d' |
+      jq -se 'length == 1 and (.[0] | .agent == "delegate" and .options.skill == "implement-code" and .options.context == "fresh" and (.task | contains("SKILL.md")))' >/dev/null; then
+      echo "  ERROR: Pi launch example must select a fresh delegate and supply the skill and file path"
+      ERRORS=$((ERRORS + 1))
+      lifecycle_mapping_invalid=true
+    fi
+    if ! rg -Fq 'foreground' "$opencode_adapter_file" || ! rg -Fq 'launch receipt' "$opencode_adapter_file" || rg -Fq 'always run asynchronously' "$opencode_adapter_file"; then
+      echo "  ERROR: OpenCode must distinguish completed foreground calls from pending launches"
+      ERRORS=$((ERRORS + 1))
+      lifecycle_mapping_invalid=true
+    fi
     generic_adapter_file="$plugin_dir/skills/implement/references/adapter-generic.md"
     if ! rg -Fq 'fresh isolated child, load the mapped Agent Skill explicitly' "$generic_adapter_file"; then
       echo "  ERROR: Generic adapter must specify fresh isolated child and explicit skill load"

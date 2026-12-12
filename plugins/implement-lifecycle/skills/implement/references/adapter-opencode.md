@@ -1,7 +1,11 @@
-# OpenCode v2 Adapter
+# OpenCode v2 adapter
 
-Launch fresh children with the `subagent` tool (`description` plus a `prompt` beginning `Use the skill tool to load "<skill>", then run:` followed by the complete payload). Map `balanced` to the `lifecycle-balanced` subagent when present in the subagent catalog, otherwise `general` (never `explore`, which is read-only and denies `skill` by default); map `frontier` (`implement-code` when pre-assessed `High` risk/complexity) to `lifecycle-frontier` when present, otherwise `general`.
+Use the `subagent` tool with a description and a prompt beginning `Use the skill tool to load "<skill>", then run:` followed by the complete payload. Choose `lifecycle-balanced` or `lifecycle-frontier` for the corresponding tier when available, otherwise `general`. Honor explicit model pins. Avoid `explore`, which denies skill access by default.
 
-`subagent` calls always run asynchronously in the background and return a `sessionID` immediately — keep each returned `sessionID`, stop calling tools when waiting on active subagents, and let OpenCode wake the session with their `<subagent>` completion messages (never poll in a tight loop). For continuations (addressing feedback via `implement-code` Continuation Mode, Round 2 delta reviews, clarifications, and Phase-5 re-checks), call `subagent` again passing that existing `sessionID` rather than spawning a new child.
+For sequential work and noninteractive runs, use foreground calls. Omit `background` when foreground is the default. With `--standalone` the private server can exit with the CLI and abort background work. Only dispatch in the background if the session will stay alive to receive completion.
 
-For supervision, when no completion message arrives within the check-in interval, a single bounded shell `sleep <interval>` is the timer. Read a child's last activity from its session's last-updated time.
+- A completed result is ready for evaluation. Keep its `sessionID` and consume it immediately.
+- A launch receipt is pending, even when the tool call succeeded. Keep the session alive and wait for the matching completion message. Never treat a launch or process exit code as a verdict. Check for interruption or errors before advancing.
+- For corrections, delta review and rechecks, pass the existing `sessionID` to `subagent`. If interrupted, resume unfinished work against the current head. Never start a duplicate while it is active.
+
+For supervision use the session's last-updated time at the check-in interval. Avoid tight polling.
