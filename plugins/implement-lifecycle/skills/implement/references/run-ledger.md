@@ -2,6 +2,21 @@
 
 On every terminal path, show the outcome and any blocker, then the collapsed ledger. For a PR, look for your own ledger comment. If none exists, post one comment with the marked block below. On resume, read the latest version and update only that block by comment ID. Preserve other text, earlier attempts and holds. For an older unmarked ledger, add the marked block once and leave the original intact. Leave review and verification comments intact. If posting or updating is unsafe or unavailable, report that locally. Never edit someone else's comment.
 
+## Optional event collector
+
+From the project directory, set `skill` to this installed implement skill directory. Use Python 3 with one trusted local run. Pi needs the execution stream with `tool_execution_start` and `tool_execution_end`. For a new CLI run, capture stdout outside the repository with `events=$(mktemp)` in a private system temp directory and `pi --mode json -p "$prompt" > "$events"`. Pi follows child paths in that stream. A persisted Pi session file can trigger `unsupported_pi_session`. Use worker reports and PR history if the stream is missing. Never repeat a run to collect events.
+
+OpenCode uses the installed CLI to export the root and linked sessions locally.
+
+```sh
+python3 "$skill/scripts/ledger.py" pi "$events"
+python3 "$skill/scripts/ledger.py" opencode "$sessionID"
+```
+
+Use the JSON locally. Keep raw events outside the repository and PR. Count delegations separately from unique sessions. Each session shows its launch role, observed [model, effort or variant] pairs, UTC observation span and shell count. Spans can include idle time. Check candidates group identical commands by number. Each entry covers one shell call including any wrappers, pipelines or chained commands. Its result and milliseconds describe the whole call. Confirm actual checks and retries with writers, especially for compound commands or unrecognized tools. Missing timestamps or results stay unknown. Counts are lower bounds and gaps indicate unavailable or malformed evidence. If inputs or tools are absent, continue manually.
+
+## Reconciliation
+
 Use harness events, check results and PR history. Record observed model IDs and effort per role where available. Label unknowns, distinguish skipped work and omit unreached milestones. Keep secrets out of commands. Use tool start and completion events for this run when available. Match by call ID across parent and children. Count one invocation once even if cited by several roles. Separate executions of the same command count separately, including before and after commit, retries and failures. Include actor, tested revision or working tree, result and measured duration. If child events are unavailable use the worker’s execution list. Mark incomplete counts as lower bounds. Never infer totals from the final green result.
 
 Use a date-aware calculator on UTC timestamps, including dates across midnight. Measure from the original invocation through the latest outcome, including waits. For an existing PR start at review entry. Ready means all agent-runnable gates passed and only merge, approval or queue remains. Outstanding human-only tests block readiness. Report elapsed intervals separately from check durations. Never add overlapping intervals or attribute unexplained gaps to a model.

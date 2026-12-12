@@ -6,7 +6,7 @@ description: >-
   Triggers: /implement, $implement-lifecycle:implement, implement this, build this feature
 license: MIT
 metadata:
-  version: "4.6.2"
+  version: "4.7.0"
   tags: ["implement", "lifecycle", "review", "tdd"]
   author: benjamcalvin
 ---
@@ -19,7 +19,7 @@ Orchestrate the implementation lifecycle (use the prompt if `$ARGUMENTS` is lite
 $ARGUMENTS
 ```
 
-Record UTC start now. Inspect branch, commits and project checks. Assign CI to CI, focused checks to writers and live scenarios to verify. Reserve full checks for the stable post-review commit unless required earlier. Never assign suites to reviewers or verify, or repeat a passing check yourself.
+Record UTC start now. Limit intake to criteria, constraints (branch, project checks), risk and delegation. Leave exploration and reproduction to the author. Assign CI to CI, focused checks to writers and live scenarios to verify. Reserve full checks for the stable post-review commit unless required earlier. Never assign suites to reviewers or verify, or repeat a passing check yourself.
 
 ## Instructions
 
@@ -97,27 +97,27 @@ For a delta review, return to Step A on the fix range only. Address via the auth
 
 ### Phase 5: Parallel Verification & Docs Review
 
-Send failing automated checks to their owning writer for diagnosis. Keep required failures blocking. Run **Verification** and **Docs Review** **in parallel** on the post-review head when both apply:
+Run **Verification** and **Docs Review** **in parallel** with outstanding writer final checks (Phase 6 dispatch below) on the stable post-review head when applicable and independent. Serialize shared builds, mutable fixtures, ports and other conflicts. Respect project ordering.
 
 - **Docs Review**: Spawn `review-docs` when required or when changed docs, interfaces or documented behavior lack coverage after fixes. Send `Payload: Review docs for PR #<pr-number>[, delta <prev>..<head>]`.
 - **Live behavior**: never spawn `verify` just to re-run unit tests. Pass only live scenarios and prior evidence.
   - **Spawn `verify`** when the PR touches any runnable, visual, data-producing, or user-observable surface: `Payload: <pr-number> risk=<Low|Moderate|High> [failed-scenarios=<names>]` (keep the classified `risk=`; never re-classify).
   - **Skip `verify`** (record `verify: skipped (no live surface)` for the Run Ledger, and compare PR description claims against `gh pr diff <pr-number>` inline) when the PR has no changed live behavior. Exercise changed skill instructions when they affect what a user or agent can do.
 
-**Resolve Phase 5:** Wait for applicable results. If the head moved, refresh stale evidence before deciding. When failures and blockers coexist, fix demonstrated defects first and carry missing evidence into re-verification. Referee `review-docs` findings against code/docs (accept only concrete doc drift, broken links, missing interface docs, or `docs-check` errors).
+**Resolve Phase 5:** Wait for all applicable results before edits. Send failing checks to their writer. Required failures block merge. If the head or inputs change, refresh stale evidence before deciding. When failures and blockers coexist, fix demonstrated defects first and carry missing evidence into re-verification. Referee `review-docs` findings against code/docs (accept only concrete doc drift, broken links, missing interface docs, or `docs-check` errors).
 - **PASS / N/A / skipped & clean docs:** fix any `Claim Mismatches` via `gh pr edit --body-file`, then Phase 6.
 - **FAIL and/or accepted `Action Required` doc findings:** Batch both into **one** inline fix pass via `references/verify-fail-loop.md` (capped at 2 cycles), then recheck failures and refresh any stale verification verdict.
 - **PARTIAL**: Record missing evidence and the prerequisite or owner action. Escalate via `references/owner-request.md` and resume blocked checks when available. Never merge PARTIAL or waive a required gate. A scope change requires documented authorization and fresh verification.
 
 ### Phase 6: Merge & Finalize
 
-Reuse permitted results for the candidate head, command and environment. Assign each missing required check once to its project-designated owner. For outstanding local checks, continue the writer with `final checks <PR> <head> <commands>` (fresh `implement-address` if none exists). Complete agent-runnable gates before a human handoff. A failing gate blocks merge. If a fix changes the head, revisit affected review and verification before merging.
+Reuse permitted results for the candidate head, command and environment, including Phase 5 checks. Assign each missing required check once to its project-designated owner. For outstanding local checks, continue the writer with `final checks <PR> <head> <commands>` (fresh `implement-address` if none exists). Complete agent-runnable gates before a human handoff. A failing gate blocks merge. If a fix changes the head, revisit affected review and verification before merging.
 
 Evaluate and execute the canonical `merge-pr` skill inline against `<pr-number>`; do not spawn a child for it. Print the run ledger and report the result.
 
 ## Run ledger
 
-Capture UTC events for PR open, review, verification, ready and merge or stop. Reconcile each check execution against tool events and worker reports, including pre-commit runs and retries. On every terminal path, read `references/run-ledger.md` and print the collapsed run ledger. For a PR, create one marked ledger comment if you have none. Otherwise, update yours by ID, preserving legacy text.
+Record UTC events for PR open, review, verification, ready and merge or stop. On Pi or OpenCode use the optional collector in `references/run-ledger.md` when events are available. Reconcile each check execution against tool events and worker reports, including pre-commit runs and retries. On every terminal path, read `references/run-ledger.md` and print the collapsed run ledger. For a PR, create one marked ledger comment if you have none. Otherwise, update yours by ID, preserving legacy text.
 
 ## Escalation
 
