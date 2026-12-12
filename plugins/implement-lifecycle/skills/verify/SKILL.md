@@ -35,7 +35,7 @@ Scale hands-on depth to risk and complexity without inventing contrived scenario
 - **`Moderate`** — exercise the primary changed flows and inspect real outputs, UI, or data.
 - **`High`** — exercise changed flows, realistic edge/failure cases, and boundary/state interactions, inspecting resulting data, UI, or state thoroughly.
 - **Re-verification (`failed-scenarios=<names>`):** re-verify the named scenarios (plus sanity-check directly affected output) on the current `headRefOid`.
-- Record `gh pr view <number> --json headRefOid --jq .headRefOid` before and after. If it moves, discard stale results and request a refresh on the new head.
+- Record `gh pr view <number> --json headRefOid --jq .headRefOid` before and after. If it moves, discard stale results and return a refresh request to the orchestrator without posting a Step 2 verdict.
 - **FAIL** for demonstrated PR defects, even if other scenarios are blocked. List both. For suspected unrelated failures compare `git merge-base origin/<base> <head>` in a separate checkout. If reproduced, return **PARTIAL** citing the merge-base SHA unless a PR defect takes precedence.
 - **PARTIAL** for missing required evidence. Name the unavailable environment, credentials or human check and what would unblock it. A residual PR defect remains FAIL. **PASS** requires all applicable scenarios demonstrated.
 

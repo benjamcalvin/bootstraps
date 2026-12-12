@@ -115,7 +115,7 @@ Evaluate and execute the canonical `merge-pr` skill inline against `<pr-number>`
 
 ## Run ledger
 
-Capture UTC events for PR open, review, verification, ready and merge or stop. Track waits, spawns/continuations, accepted findings, verification failures and fixes. On every terminal path, read `references/run-ledger.md` and print the collapsed run ledger.
+Capture UTC events for PR open, review, verification, ready and merge or stop. Track waits, spawns/continuations, accepted findings, verification failures and fixes. On every terminal path, read `references/run-ledger.md` and print the collapsed run ledger. For a PR, create one marked ledger comment if you have none. Otherwise, update yours by ID, preserving legacy text.
 
 ## Escalation
 

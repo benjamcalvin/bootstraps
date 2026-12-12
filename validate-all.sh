@@ -838,13 +838,18 @@ PYEOF
         ledger_ok=false
       fi
     done
-    for marker in '<!-- implement-lifecycle:ledger -->' '<!-- /implement-lifecycle:ledger -->'; do
-      if [ "$(grep -Fxc "$marker" "$ledger_ref")" != 1 ]; then
-        echo "  ERROR: Expected one ledger marker $marker"
-        ERRORS=$((ERRORS + 1))
-        ledger_ok=false
-      fi
-    done
+    if ! awk '
+      $0 == "<!-- implement-lifecycle:ledger -->" { starts++; start = NR }
+      $0 == "<details>" { opens++; opening = NR }
+      $0 == "</details>" { closes++; closing = NR }
+      $0 == "<!-- /implement-lifecycle:ledger -->" { ends++; finish = NR }
+      END { exit !(starts == 1 && opens == 1 && closes == 1 && ends == 1 &&
+                   start < opening && opening < closing && closing < finish) }
+    ' "$ledger_ref"; then
+      echo "  ERROR: Expected one ordered pair of ledger markers around the entire <details> block"
+      ERRORS=$((ERRORS + 1))
+      ledger_ok=false
+    fi
     if [ "$ledger_ok" = true ]; then
       echo "  OK: implement prints a collapsed run ledger with risk/complexity, children, rounds, fix commits, wall-clock, and follow-ups"
     fi

@@ -1,6 +1,6 @@
 # Run ledger
 
-On every terminal path, show the outcome and any blocker, then the collapsed ledger. When posting to a PR, keep one summary per PR. On resume, read the latest version of your own ledger comment and update just its marked block by comment ID. Preserve other text, earlier attempts and holds. For an older unmarked ledger, add the marked block once and leave the original intact. Leave review and verification comments intact. If an update is unsafe or unavailable, report that locally. Never edit someone else's comment.
+On every terminal path, show the outcome and any blocker, then the collapsed ledger. For a PR, look for your own ledger comment. If none exists, post one comment with the marked block below. On resume, read the latest version and update only that block by comment ID. Preserve other text, earlier attempts and holds. For an older unmarked ledger, add the marked block once and leave the original intact. Leave review and verification comments intact. If posting or updating is unsafe or unavailable, report that locally. Never edit someone else's comment.
 
 Use harness events, check results and PR history. Record observed model IDs and effort per role where available. Label unknowns, distinguish skipped work and omit unreached milestones. Keep secrets out of commands. Count an execution once even if several roles cite it. Group repeated checks and retain failed attempts.
 
