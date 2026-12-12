@@ -747,7 +747,7 @@ PYEOF
     lifecycle_general_file="$plugin_dir/skills/review-general/SKILL.md"
 
     lifecycle_risk_ok=true
-    for risk_check in       "$lifecycle_implement_skill|do not overthink"       "$lifecycle_implement_skill|Stay focused on the task at hand"       "$lifecycle_general_file|Stay focused on the task at hand; do not overthink."       "$lifecycle_implement_skill|\`Low\`"       "$lifecycle_implement_skill|\`Moderate\`"       "$lifecycle_implement_skill|\`High\`"       "$lifecycle_implement_skill|never by line-count thresholds"       "$lifecycle_implement_skill|Round 2 only if Round 1 accepted ≥ 1 \`Action Required\` finding"       "$lifecycle_implement_skill|only accepted Minor"       "$lifecycle_implement_skill|out of delta"       "$lifecycle_implement_skill|Follow-up reviewers judge only that range"       "$lifecycle_implement_skill|never tight polling"       "$plugin_dir/skills/implement/references/supervision.md|Expectations come from observation, not fixed numbers."       "$plugin_dir/skills/implement/references/adapter-codex.md|explicit \`timeout_ms\`"       "$plugin_dir/skills/implement-code/SKILL.md|never end your turn while a process you started is still running"       "$plugin_dir/skills/implement-address/SKILL.md|never end your turn while a process you started is still running"       "$plugin_dir/skills/verify/SKILL.md|never end your turn while a process you started is still running"       "$lifecycle_implement_skill|2–3 parallel \`review-general\`"       "$lifecycle_general_file|**Simplicity & scope**"       "$lifecycle_general_file|**Security**"       "$lifecycle_general_file|**Quality & correctness**"; do
+    for risk_check in       "$lifecycle_implement_skill|do not overthink"       "$lifecycle_implement_skill|Stay focused on the task at hand"       "$lifecycle_general_file|Stay focused on the task at hand; do not overthink."       "$lifecycle_implement_skill|\`Low\`"       "$lifecycle_implement_skill|\`Moderate\`"       "$lifecycle_implement_skill|\`High\`"       "$lifecycle_implement_skill|never by line-count thresholds"       "$lifecycle_implement_skill|out of delta"       "$lifecycle_implement_skill|Follow-up reviewers judge only that range"       "$lifecycle_implement_skill|never tight polling"       "$plugin_dir/skills/implement/references/supervision.md|Expectations come from observation, not fixed numbers."       "$plugin_dir/skills/implement/references/adapter-codex.md|explicit \`timeout_ms\`"       "$plugin_dir/skills/implement-code/SKILL.md|never end your turn while a process you started is still running"       "$plugin_dir/skills/implement-address/SKILL.md|never end your turn while a process you started is still running"       "$plugin_dir/skills/verify/SKILL.md|never end your turn while a process you started is still running"       "$lifecycle_implement_skill|2–3 parallel \`review-general\`"       "$lifecycle_general_file|**Simplicity & scope**"       "$lifecycle_general_file|**Security**"       "$lifecycle_general_file|**Quality & correctness**"; do
       if ! rg -Fq -- "${risk_check#*|}" "${risk_check%%|*}"; then
         echo "  ERROR: Risk/complexity or general-review invariant missing from $(basename "$(dirname "${risk_check%%|*}")"): ${risk_check#*|}"
         ERRORS=$((ERRORS + 1))
@@ -759,6 +759,24 @@ PYEOF
       ERRORS=$((ERRORS + 1))
       lifecycle_risk_ok=false
     fi
+    review_routes=$(sed -n '/^#### Step D:/,/^### Phase 5:/p' "$lifecycle_implement_skill")
+    if ! grep -Fxq '| Round and risk | None | Minor or Recommended | Action Required |' <<< "$review_routes" || \
+      [ "$(grep -c '^| Round ' <<< "$review_routes")" != 5 ]; then
+      echo "  ERROR: Phase 4 must have one decision per round, risk and accepted severity"
+      ERRORS=$((ERRORS + 1))
+      lifecycle_risk_ok=false
+    fi
+    for review_case in 'Round 1 Low' 'Round 1 Moderate' 'Round 1 High' 'Round 2 any risk'; do
+      blocking_action='Address and exit'
+      case "$review_case" in
+        'Round 1 Moderate'|'Round 1 High') blocking_action='Address and review delta' ;;
+      esac
+      if ! grep -Fxq "| $review_case | Exit | Address and exit | $blocking_action |" <<< "$review_routes"; then
+        echo "  ERROR: $review_case must exit when clean, address non-blockers once and route blockers to $blocking_action"
+        ERRORS=$((ERRORS + 1))
+        lifecycle_risk_ok=false
+      fi
+    done
     if [ "$lifecycle_risk_ok" = true ]; then
       echo "  OK: Risk/complexity scaling, anti-overthinking posture, unified review-general (simplicity/security/quality), and 2-round cap enforced"
     fi
@@ -813,13 +831,25 @@ PYEOF
         ledger_ok=false
       fi
     done
-    for ledger_field in '## Run Ledger' '- Risk & complexity:' '- Children:' '- Rounds: review' '- Fix commits:' '- Milestones (UTC):' '- Wall-clock:' '- External waits:' '- Follow-up items:' '- Outcome:'; do
+    for ledger_field in '## Run Ledger' '- Risk & complexity:' '- Children:' '- Rounds: review' '- Accepted by round:' '- Verification:' '- Checks:' '- Fix commits:' '- Milestones (UTC):' '- Wall-clock:' '- External waits:' '- Follow-up items:' '- Outcome:'; do
       if ! printf '%s' "$ledger_collapsed" | rg -Fq -- "$ledger_field"; then
         echo "  ERROR: implement run ledger template must collapse under <details> (blank line after </summary>) and include: $ledger_field"
         ERRORS=$((ERRORS + 1))
         ledger_ok=false
       fi
     done
+    if ! awk '
+      $0 == "<!-- implement-lifecycle:ledger -->" { starts++; start = NR }
+      $0 == "<details>" { opens++; opening = NR }
+      $0 == "</details>" { closes++; closing = NR }
+      $0 == "<!-- /implement-lifecycle:ledger -->" { ends++; finish = NR }
+      END { exit !(starts == 1 && opens == 1 && closes == 1 && ends == 1 &&
+                   start < opening && opening < closing && closing < finish) }
+    ' "$ledger_ref"; then
+      echo "  ERROR: Expected one ordered pair of ledger markers around the entire <details> block"
+      ERRORS=$((ERRORS + 1))
+      ledger_ok=false
+    fi
     if [ "$ledger_ok" = true ]; then
       echo "  OK: implement prints a collapsed run ledger with risk/complexity, children, rounds, fix commits, wall-clock, and follow-ups"
     fi
@@ -938,7 +968,8 @@ PYEOF
     fi
 
     review_comment_ref="$plugin_dir/skills/implement/references/consolidated-review.md"
-    if ! rg -Fq 'references/consolidated-review.md' "$lifecycle_implement_skill" || \
+    if ! rg -Fq 'No findings. <Next step>.' "$review_comment_ref" || \
+      ! rg -Fq 'references/consolidated-review.md' "$lifecycle_implement_skill" || \
       ! lifecycle_details_lines outside "$review_comment_ref" | rg -q '^### Reviewer Findings$' || \
       ! lifecycle_details_lines outside "$review_comment_ref" | rg -q '^\| # \| Finding \| Reviewer \| Reviewer Severity \| Decision \|$' || \
       lifecycle_details_lines outside "$review_comment_ref" | rg -Fq 'Reasoning' || \

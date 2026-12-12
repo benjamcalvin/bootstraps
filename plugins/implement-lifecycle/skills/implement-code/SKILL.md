@@ -3,7 +3,7 @@ name: implement-code
 description: "Delegated implement-lifecycle worker: plan, test, implement, open a PR, and address review findings in continuation mode."
 license: MIT
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   tags: ["implement", "code", "pr", "subagent"]
   author: benjamcalvin
   opencode/autoinvoke: false
@@ -51,10 +51,10 @@ Rebase on target base branch (default branch from `gh repo view --json defaultBr
 
 ### Step 7: Return Result
 
-Return exact summary (`PR_NUMBER:`, `PR_TITLE:`, `SUMMARY:`) plus risk, changed live surface, checks run (command, tested revision and environment), and any required checks still due.
+Return exact summary (`PR_NUMBER:`, `PR_TITLE:`, `SUMMARY:`) plus risk, changed live surface, checks run (command, tested revision, environment and observed duration), and any required checks still due.
 
 ### Step 8: Continuation Mode (Addressing Findings)
 
-For `final checks <PR> <head> <commands>`, confirm the worktree and PR head match the requested commit. Run only outstanding assigned checks using Step 4’s failure handling. Return commands, commit, environment and results. Leave the tree untouched.
+For `final checks <PR> <head> <commands>`, confirm the worktree and PR head match the requested commit. Run only outstanding assigned checks using Step 4’s failure handling. Return commands, commit, environment, results and observed durations. Leave the tree untouched.
 
-When continued/resumed with `<pr-number> <round-or-verify-id>` and inline findings (stop and report if no findings are supplied), read the code around each finding and either **Apply**, **Partially apply** (explain better fix), **Reject with justification** (citing specs, ADRs, or conventions — never ungrounded), or **Escalate**. Preserve strong assertions when compressing tests, keep comments within the allow-list (delete none unless made false), apply Step 4 to the affected checks and `docs-check` when `docs-check.toml` exists, inspect your fix diff, commit as `fix: address review round <round> — <description>`, `git push`, and return a `| # | Finding | Action | Details |` table with `**Tests:**` and `**Commits:**` lines.
+When continued/resumed with `<pr-number> <round-or-verify-id>` and inline findings (stop and report if no findings are supplied), read the code around each finding and either **Apply**, **Partially apply** (explain better fix), **Reject with justification** (citing specs, ADRs, or conventions — never ungrounded), or **Escalate**. Preserve strong assertions when compressing tests, keep comments within the allow-list (delete none unless made false), apply Step 4 to the affected checks and `docs-check` when `docs-check.toml` exists, inspect your fix diff, commit as `fix: address review round <round> — <description>`, `git push`, and return a `| # | Finding | Action | Details |` table with `**Tests:**` (command, revision, environment, result, duration) and `**Commits:**` lines.

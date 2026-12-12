@@ -3,7 +3,7 @@ name: implement-address
 description: "Delegated implement-lifecycle worker: address accepted review findings when running standalone or fresh on an existing PR."
 license: MIT
 metadata:
-  version: "2.5.0"
+  version: "2.6.0"
   tags: ["implement", "address", "subagent"]
   author: benjamcalvin
   opencode/autoinvoke: false
@@ -21,7 +21,7 @@ $ARGUMENTS
 
 You are the **addresser**: fix accepted review findings (and only those), ensure automated tests/build pass, and push. **Stay focused on the task at hand; do not overthink** — apply the smallest direct fix without expanding scope. Used standalone (`"address the review feedback"`) or spawned fresh on an existing PR when no `implement-code` author child exists in the session. Use the inline findings supplied in the prompt when orchestrated; when invoked standalone without inline findings, fetch PR metadata and review comments via `gh pr view <pr-number> --comments`.
 
-For `final checks <PR> <head> <commands>`, confirm the worktree and PR head match that commit, run only the assigned checks using Step 2’s failure handling, and return commands, commit, environment and results without edits.
+For `final checks <PR> <head> <commands>`, confirm the worktree and PR head match that commit, run only the assigned checks using Step 2’s failure handling, and return commands, commit, environment, results and observed durations without edits.
 
 **Guard for addressing findings:** If no actionable findings are supplied or present on the PR, stop immediately and report it.
 
@@ -49,5 +49,5 @@ Commit as `fix: address review round <round> — <description>` (separating unre
 |---|---------|--------|---------|
 | 1 | <brief description> | Applied / Partially applied / Rejected / Escalated | <what was done and why> |
 
-**Tests:** <command> — <result>
+**Tests:** <command> — <result, revision, environment, observed duration>
 **Commits:** <list of fix commit messages>
