@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,16 +38,28 @@ def utc(value):
         return datetime.fromtimestamp(value / 1000, timezone.utc).isoformat(timespec="milliseconds")
 
 
+@contextmanager
+def record_gaps(report):
+    try:
+        yield
+    except (OSError, ValueError, AttributeError, KeyError, TypeError, OverflowError,
+            subprocess.SubprocessError):
+        report["gaps"] += 1
+
+
 def pi_events(source, report):
     with open(source, "rb") as stream:
         for line in stream:
-            try:
-                yield json.loads(line)
-            except ValueError:
-                report["gaps"] += 1
+            with record_gaps(report):
+                event = json.loads(line)
+                if event.get("type") == "message":
+                    report["unsupported_pi_session"] = True
+                    report["gaps"] += 1
+                    return
+                yield event
 
 
-def opencode_events(source):
+def opencode_events(source, report):
     if not re.fullmatch(r"ses_[a-zA-Z0-9]+", source):
         raise ValueError
     with tempfile.TemporaryFile() as stream:
@@ -57,26 +70,35 @@ def opencode_events(source):
     times = data.get("info", {}).get("time", {})
     yield {"ts": times.get("created")}
     for msg in data["messages"]:
-        if msg["type"] != "assistant":
-            continue
-        model = msg.get("model", {})
-        yield {"message": {"role": "assistant", "model": model.get("id"),
-                           "thinkingLevel": model.get("variant")}}
-        for part in msg.get("content", []):
-            if part.get("name") not in ("shell", "bash", "subagent"):
+        with record_gaps(report):
+            if msg["type"] != "assistant":
                 continue
-            state, time = part["state"], part.get("time", {})
-            meta = state.get("metadata") or {}
-            tool = dict(toolName=part["name"], toolCallId=part["id"])
-            yield dict(tool, type="tool_execution_start", args=state.get("input"),
-                       ts=time.get("ran"))
-            status = state.get("status")
-            error = True if status == "error" else None
-            if status == "completed" and isinstance(meta.get("exit"), int):
-                error = meta["exit"] != 0
-            yield dict(tool, type="tool_execution_end", ts=time.get("completed"),
-                       isError=error, result={"details": meta})
+            model = msg.get("model", {})
+            yield {"message": {"role": "assistant", "model": model.get("id"),
+                               "thinkingLevel": model.get("variant")}}
+            for part in msg.get("content", []):
+                yield from opencode_call(part, report)
     yield {"ts": times.get("updated")}
+
+
+def opencode_call(part, report):
+    with record_gaps(report):
+        if part.get("name") not in ("shell", "bash", "subagent"):
+            return
+        state, time = part["state"], part.get("time", {})
+        if time.get("ran") is None and state.get("status") != "completed":
+            report["gaps"] += 1
+            return
+        meta = state.get("metadata") or {}
+        tool = dict(toolName=part["name"], toolCallId=part["id"])
+        yield dict(tool, type="tool_execution_start", args=state.get("input"),
+                   ts=time.get("ran"))
+        status = state.get("status")
+        error = True if status == "error" else None
+        if status == "completed" and isinstance(meta.get("exit"), int):
+            error = meta["exit"] != 0
+        yield dict(tool, type="tool_execution_end", ts=time.get("completed"),
+                   isError=error, result={"details": meta})
 
 
 def collect(harness, source):
@@ -94,58 +116,64 @@ def collect(harness, source):
         session = dict(role=role, models=[], checks=[], shells=0)
         report["sessions"].append(session)
         calls, times = {}, []
-        try:
-            events = pi_events(source, report) if harness == "pi" else opencode_events(source)
+        with record_gaps(report):
+            events = pi_events(source, report) if harness == "pi" else opencode_events(source, report)
             for event in events:
-                msg = event.get("message") or {}
-                ts = millis(event.get("observedAt") or event.get("ts") or
-                            event.get("timestamp") or msg.get("timestamp"))
-                if ts is not None:
-                    times.append(ts)
-                if msg.get("role") == "assistant" and event.get("type") != "message_start":
-                    model = [identifier(msg.get("model")), identifier(msg.get("thinkingLevel"))]
-                    if model not in session["models"]:
-                        session["models"].append(model)
-                    if event.get("role") == "assistant":
-                        for part in msg.get("content", []):
-                            if part.get("type") == "toolCall":
-                                calls[part["id"]] = dict(name=part["name"], args=part["arguments"])
-                kind = event.get("type") or event.get("sourceEventType")
-                if kind not in ("tool_execution_start", "tool_execution_end"):
-                    continue
-                call = calls.setdefault(event["toolCallId"], {})
-                if event.get("toolName"):
-                    call["name"] = event["toolName"]
-                if kind == "tool_execution_start":
-                    call.update(start=ts, args=event.get("args") or call.get("args", {}))
-                else:
-                    call.update(end=ts, error=event.get("isError"), ms=event.get("durationMs"))
-                    if call.get("name") == "subagent":
-                        call["details"] = (event.get("result") or {}).get("details") or {}
-        except (OSError, ValueError, AttributeError, KeyError, TypeError, OverflowError,
-                subprocess.SubprocessError):
-            report["gaps"] += 1
+                with record_gaps(report):
+                    observe(event, session, calls, times)
         if times:
             session.update(first=utc(min(times)), last=utc(max(times)),
                            span_ms=max(times) - min(times))
         for call in calls.values():
-            try:
+            with record_gaps(report):
                 account(call, report, session, pending, roles, commands)
-            except (AttributeError, TypeError, ValueError):
-                report["gaps"] += 1
     return report
 
 
+def observe(event, session, calls, times):
+    msg = event.get("message") or {}
+    ts = millis(event.get("observedAt") or event.get("ts") or
+                event.get("timestamp") or msg.get("timestamp"))
+    if ts is not None:
+        times.append(ts)
+    if msg.get("role") == "assistant" and event.get("type") != "message_start":
+        model = [identifier(msg.get("model")), identifier(msg.get("thinkingLevel"))]
+        if model not in session["models"]:
+            session["models"].append(model)
+        if event.get("role") == "assistant":
+            for part in msg.get("content", []):
+                if part.get("type") == "toolCall":
+                    calls[part["id"]] = dict(name=part["name"], args=part["arguments"])
+    kind = event.get("type") or event.get("sourceEventType")
+    if kind not in ("tool_execution_start", "tool_execution_end"):
+        return
+    call = calls.setdefault(event["toolCallId"], {})
+    if event.get("toolName"):
+        call["name"] = event["toolName"]
+    if kind == "tool_execution_start":
+        call.update(start=ts, args=event.get("args") or call.get("args", {}))
+    else:
+        call.update(end=ts, error=event.get("isError"), ms=event.get("durationMs"))
+        if call.get("name") == "subagent":
+            call["details"] = (event.get("result") or {}).get("details") or {}
+
+
 def account(call, report, session, pending, roles, commands):
+    if "start" not in call and "end" not in call:
+        report["gaps"] += 1
+        return
     name, args = call.get("name"), call.get("args", {})
     if name == "subagent":
+        if args.get("action") not in (None, "launch", "run", "resume"):
+            return
         report["delegations"] += 1
         details = call.get("details", {})
         skill = (args.get("options") or {}).get("skill") or args.get("skill")
         match = ROLE.search(skill or args.get("prompt") or args.get("task") or "")
         role = match[1] if match else "unknown"
         if args.get("action") == "resume":
-            matches = [v for k, v in roles.items() if k.startswith(args["id"])]
+            previous = args.get("id") or args.get("runId") or Path(args.get("dir") or "").name
+            matches = [v for k, v in roles.items() if previous and k.startswith(previous)]
             role = matches[0] if len(matches) == 1 else "unknown"
         if details.get("runId"):
             roles[details["runId"]] = role

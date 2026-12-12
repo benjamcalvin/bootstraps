@@ -4,7 +4,9 @@ On every terminal path, show the outcome and any blocker, then the collapsed led
 
 ## Optional event collector
 
-From the project directory, set `skill` to this installed implement skill directory. Use Python 3 with one trusted local run. Pi follows child paths in the harness JSONL. OpenCode uses the installed CLI to export the root and linked sessions locally.
+From the project directory, set `skill` to this installed implement skill directory. Use Python 3 with one trusted local run. Pi needs the execution stream with `tool_execution_start` and `tool_execution_end`. For a new CLI run, capture stdout outside the repository with `events=$(mktemp)` in a private system temp directory and `pi --mode json -p "$prompt" > "$events"`. Pi follows child paths in that stream. A persisted Pi session file can trigger `unsupported_pi_session`. Use worker reports and PR history if the stream is missing. Never repeat a run to collect events.
+
+OpenCode uses the installed CLI to export the root and linked sessions locally.
 
 ```sh
 python3 "$skill/scripts/ledger.py" pi "$events"

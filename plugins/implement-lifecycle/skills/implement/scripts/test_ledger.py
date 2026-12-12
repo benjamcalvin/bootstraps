@@ -59,6 +59,48 @@ class LedgerTests(unittest.TestCase):
             self.assertEqual(check["result"], "unknown")
             self.assertIsNone(check["ms"])
 
+    def pi(self, events):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events"
+            path.write_text("\n".join(map(json.dumps, events)))
+            return collect("pi", str(path))
+
+    def test_persisted_session_is_unsupported(self):
+        report = self.pi([dict(type="session"), dict(type="message", message={"role": "user"})])
+        self.assertGreater(report["gaps"], 0)
+        self.assertTrue(report["unsupported_pi_session"])
+
+    def test_cancelled_requests_and_management_calls(self):
+        report = self.pi([
+            dict(role="assistant", message={"role": "assistant", "content": [
+                dict(type="toolCall", id="a", name="bash", arguments={"command": "pytest"}),
+                dict(type="toolCall", id="b", name="subagent", arguments={})]}),
+            *(dict(type="tool_execution_start", toolName="subagent", toolCallId=action,
+                   args={"action": action}) for action in ("list", "status")),
+        ])
+        self.assertEqual(report["delegations"], 0)
+        self.assertEqual(report["sessions"][0]["shells"], 0)
+        self.assertEqual(report["gaps"], 2)
+
+    def test_resume_forms_retain_children_after_bad_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            events = [None, dict(type="tool_execution_start"), dict(ts="bad")]
+            for key in ("dir", "runId"):
+                child = Path(directory) / key
+                child.mkdir()
+                (child / "events.jsonl").write_text(json.dumps(dict(type="tool_execution_start",
+                    toolName="bash", toolCallId=1, args={"command": "pytest"})))
+                events.extend([
+                    dict(type="tool_execution_start", toolName="subagent", toolCallId=key,
+                         args={"action": "resume", key: "missing"}),
+                    dict(type="tool_execution_end", toolName="subagent", toolCallId=key,
+                         result={"details": {"asyncDir": str(child)}}),
+                ])
+            report = self.pi(events)
+            self.assertEqual(report["delegations"], 2)
+            self.assertEqual([s["shells"] for s in report["sessions"]], [0, 1, 1])
+            self.assertGreaterEqual(report["gaps"], 3)
+
     def test_foreground_transcript(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "transcript.jsonl"
@@ -85,7 +127,8 @@ class LedgerTests(unittest.TestCase):
 
         parent = export(*(tool("subagent", i, {"prompt": 'load "verify"'}, {"sessionID": "ses_kid"})
                           for i in range(2)))
-        child = export(tool("shell", 1, {"command": "git diff --check SECRET"}, {"exit": 1}),
+        cancelled = dict(name="shell", id=3, state=dict(status="pending", input={"command": "pytest"}))
+        child = export(cancelled, None, tool("shell", 1, {"command": "git diff --check SECRET"}, {"exit": 1}),
                        tool("shell", 2, {"command": "cat tests/SECRET"}, {"exit": 0}))
         exports = iter([parent, child])
 
