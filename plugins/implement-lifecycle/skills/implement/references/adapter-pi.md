@@ -1,7 +1,16 @@
-# Pi Adapter
+# Pi adapter
 
-With the user-installed `pi-subagents` prerequisite available, launch a generic `delegate` child with `skill: <skill>`, `context: "fresh"`, and the complete payload. Map `balanced` to the delegate's balanced model and `frontier` to its strongest. Keep returned handles for continuations. Do not use or distribute custom Pi agent definitions.
+Use the installed `pi-subagents` tool named `subagent`. For each new role launch a generic `delegate` child with `skill: <skill>` and `context: "fresh"` inside **options** on compact tool schemas. Example for the author:
 
-For continuations (addressing feedback, follow-up delta reviews, clarifications, and re-verification), when `pi-subagents` exposes session or agent resumption, continue that child's session (continuing `implement-code` directly in Continuation Mode); otherwise fall back to a new `delegate` call with `context: "fresh"`.
+```json
+{
+  "agent": "delegate",
+  "model": "<provider/id>",
+  "options": {"skill": "implement-code", "context": "fresh"},
+  "task": "First read <absolute path to implement-code/SKILL.md>. Then run: <complete payload>"
+}
+```
 
-For supervision, use the harness's wait-with-timeout when available; otherwise a single bounded shell `sleep <interval>` is the timer. Read a child's last activity from its session file's modification time.
+Before each launch replace both occurrences of the role, the model, path and payload. Derive the absolute path from this installation's skills directory, a sibling of `implement`. Pi can expose just skill metadata. Naming a role in prose alone is insufficient. On older schemas listing skill and context at top level, move both there. If the role is unavailable, report the missing skill. Never search the host for it. Use the selected balanced or frontier model, respecting explicit user pins. No custom Pi agents.
+
+Keep each run ID. Resume with `{"action":"resume","id":"<run ID>","message":"<follow-up payload>"}` when supported, including author corrections. Otherwise use a fresh delegate as above. For async work wait via `bg_wait` or the available wait tool. For supervision use a bounded timer if needed and inspect only session modification times.

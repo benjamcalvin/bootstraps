@@ -13,7 +13,7 @@ Verify the PR in practice by inspecting and exercising the actual built work (us
 $ARGUMENTS
 ```
 
-**Automated test suites are not your job.** The writer or CI owns them. Exercise the real work. Passing tests alone cannot establish PASS.
+**Automated test suites are not your job.** Leave even focused tests to writers or CI. Exercise real behavior. Test results alone cannot establish PASS.
 
 Parse PR number, `risk=<Low|Moderate|High>` (`Moderate` when absent), and optional `failed-scenarios=` from the prompt; inspect PR metadata, comments, and `--json files` via `gh pr view <number>`. **Stay focused on the task at hand; do not overthink.** For `Part of #N` slice PRs, verify **this slice's stated scope and changed behavior** — never return `PARTIAL` solely because deferred parent-issue items are unbuilt.
 
