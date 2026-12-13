@@ -12,19 +12,51 @@ Use the Docket MCP tools (`get_context`, `get_task`, `claim_task`, `comment_on_t
 4. **Status.**
    - `done` or `canceled`: report it and stop.
    - `review`: report it and stop, unless the prompt asks to review or address an existing PR.
-   - `waiting` with no owner request: report the open question from its comments and stop.
-5. **Claim.** `claim_task <KEY>` with `lease_minutes: 240`. Re-claim the same way before Phase 4, before each review round, before each addresser run, before Phase 5, and just before invoking `merge-pr`. A run started with a modifier re-claims at whichever of these points it reaches. A re-claim by the holder renews the lease. If any claim or re-claim shows another holder, report the holder and stop the run without releasing the task.
+   - `waiting`: reread the target comments even after handling a linked request. A `Blocked on <request key>` notice clears with that request. Check the latest clarification separately. A past request or its summary cannot answer it. Require a clear subsequent owner reply to the question and carry the answer forward. If any question remains unanswered or the reason for waiting is unclear, stop without claiming or repeating the question.
+5. **Claim.** Check the holder first, including on resume. Stop on another holder or an uncertain handoff, even under a shared handle. Never force a takeover. `claim_task <KEY>` with `lease_minutes: 240`. Renew before expiry and re-claim the same way before Phase 4, before each review round, before each addresser run, before Phase 5, and just before invoking `merge-pr`. A run started with a modifier re-claims at whichever of these points it reaches. A re-claim by the holder renews the lease. If any claim or re-claim shows another holder, report the holder and stop the run without releasing the task.
 6. Read the parent project's body when the task body leans on it (`Project: <KEY>`). Read each linked task the body names.
+
+## Temporary milestones
+
+The orchestrator owns the task and its lifecycle checklist. After Entry, check the tasks tool inventory for `manage_plan` on multi-step work, including tasks with subtasks. Refresh or reconnect if advertised but missing. If absent, denied, read-only or offline, keep unsaved steps in context and continue permitted task work. Report any unsynced state at handoff. Never mirror the checklist into task comments, subtasks or the PR ledger. Plan writes never renew the lease, answer a question or change task status.
+
+1. **Find the right run.** Inspect active summaries in `get_task` or the claim. The preview can be partial. On reconnect, before starting a run or when evidence is incomplete, page through `list` with `mine:true`, following `next_cursor` with the same filters (omit `mine` on older servers if needed). Use `get` to verify the saved run ID, task, actor, role and steps against this assignment. Resume only a confirmed active match. Never pick the newest by default, even for the same actor. Leave unrelated runs alone. On ambiguity or failed lookup, stay local and leave existing runs untouched.
+2. **Start once** for genuinely new work. For example, send this to `manage_plan` with a fresh request ID and only the phases in scope:
+
+   ```json
+   {
+     "task": "DKT-12",
+     "command": {
+       "action": "start",
+       "role": "implement",
+       "request_id": "example-start",
+       "steps": [
+         {"title": "Implement and open the PR", "status": "in_progress"},
+         {"title": "Review and address findings"},
+         {"title": "Verify the candidate"},
+         {"title": "Merge the verified PR"}
+       ]
+     }
+   }
+   ```
+
+3. **Batch progress.** Keep the task key, run ID, latest revision and stable step IDs in session context. Use the same task/command envelope for `sync` at phase boundaries, such as PR open and verification complete. Send the run ID as `run`, current `revision` and ordered `steps` (1–100), e.g. `[{"id":"<first>","status":"done"},{"id":"<second>","status":"in_progress"}]`. Missing IDs add steps. Omitted steps follow unchanged. Aim for 5–7 plan calls for eight steps in ordinary work. Record only public outcomes and next actions. Exclude private reasoning, secrets, transcripts and per-command logs.
+4. **Recover safely.** Use a unique `request_id` for each write. After a lost reply retry the identical input as the same actor. On revision conflict, `get`, reconcile edits and use a fresh request ID. After an interruption or owner wait, repeat Entry and reconcile with the task, PR and check evidence before continuing. Leave the run active for a planned resume. Preserve the entry status, run ID, revision, step IDs and remaining work in the session handoff. Stop writes on claim loss.
+5. **Finish your run** when work concludes or is explicitly abandoned, before releasing the task. For an inline merge, do this after confirming merge success and before the delivery update releases the claim. Releasing to `open` can remove assignment and checklist access. Leave a run active for planned resumption. Sync the actual outcome. Page through `get` with `outstanding:true`. Resolve remaining work or record lasting obligations on durable tasks and explicitly acknowledge reviewed unfinished steps with `acknowledge_unfinished:true`. Then `close` with the run ID, latest revision and status `closed` or `abandoned`. Handle task release separately under Finishing even if checklist sync fails.
 
 ## Delegation
 
-Children may lack the Docket tools, so pass the task inline. The `forge-author` payload is `Payload: <KEY> <task title>`, followed by exactly two things: the task body verbatim, and the owner's answers copied from the owner-request task's comments, when a request was answered. The target's own comments are not passed.
+Tell each child outside the payload to report outcomes to the lead and leave task claims, plans, comments and releases to the lead. Keep independent review and verification separate. Give independent assignments their own durable tasks. A delegate explicitly authorized to track a distinct scope may maintain a separate run and close only that run. A role grants no permissions.
+
+Children may lack the Docket tools, so pass the task inline. The `forge-author` payload is `Payload: <KEY> <task title>`, followed by exactly two things: the task body verbatim, and any relevant owner answers to the task question or linked request. Omit the rest of the discussion.
 
 The PR description links the task as it would an issue: `Closes <KEY>` only when this PR's diff completes the task, live steps included, and `Part of <KEY>` otherwise. GitHub does not act on either line; `merge-pr` does.
 
 After the PR opens, post `comment_on_task <KEY>` (kind `progress`): `Implementation PR created: <PR URL> — <PR title>`.
 
 ## Owner requests
+
+Keep decisions and blockers on the task. For a simple clarification, use `comment_on_task` with `kind: "question"` and optional `choices` when parking. Check the returned status (normally `waiting`). For an owner action or bundled decisions, use the linked request below.
 
 The format, the rules for what goes in a request and the waiting rules are in `owner-request.md`. For a Docket target, the request is a Docket task, not an issue:
 
@@ -43,7 +75,7 @@ The format, the rules for what goes in a request and the waiting rules are in `o
 
 **Resuming.** The target's `blocked_by` link names the request.
 
-- **Answered:** the request is done, or its comments carry the owner's reply. Read the answers from the request's comments, confirm the end state where you can, comment a short summary on the target, complete the request if it is still open, claim the target as Entry step 5 says, and continue from the parked phase.
+- **Answered:** the request is done, or its comments carry the owner's reply. Read the answers from the request's comments, confirm the end state where you can, comment a short summary on the target, complete the request if it is still open, then return to Entry step 3 before resuming the parked phase.
 - **Not answered:** report that it is still waiting and stop.
 - **Already handled:** a done request whose summary is already on the target needs nothing more. Continue from Entry step 3.
 
@@ -53,12 +85,13 @@ When `convergence-recovery.md` revises or clarifies the issue, edit the task bod
 
 ## Finishing
 
-After a merge, `merge-pr` posts the delivery or progress comment and sets the task's status: see its issue-updates reference, under Docket tasks. Every other terminal path releases the claim, so no lease outlives the run. Two exceptions release nothing: a stop before Entry step 5, which never claimed, and a stop because another actor holds the task. Apply the first rule that matches:
+After a merge, `merge-pr` posts the delivery or progress comment and sets the task's status: see its issue-updates reference, under Docket tasks. Do not release twice. For other terminal paths, including a parked run, check the current holder and release your claim with a concise human-readable `result` and evidence in `details`. Two exceptions release nothing: a stop before Entry step 5, which never claimed, and a stop because another actor holds the task. Otherwise apply the first matching rule:
 
-1. **A review-only or address-only run on a task that was in `review` at Entry step 1:** comment the outcome, plus `Blocked on <request key>` if it opened an owner request, then release with status `review`.
-2. **The run opened an `Owner request:` task, or is blocked on one:** release with status `waiting` and comment `Blocked on <request key>`. This is the only case that releases `waiting`, so a `waiting` task always has a request to resume from.
-3. **Any other exit:** release with status `open` and a comment giving the reason the run stopped.
+1. **Pending task question:** preserve `waiting`. Release any remaining claim to `waiting` without repeating the question.
+2. **A review-only or address-only run on a task that was in `review` at Entry step 1:** release with status `review` and include the outcome plus `Blocked on <request key>` if it opened an owner request.
+3. **The run opened an `Owner request:` task, or is blocked on one:** release with status `waiting` and include `Blocked on <request key>`.
+4. **Any other exit:** release with status `open` and a result giving the reason the run stopped.
 
-When only live steps remain after a `Part of <KEY>` merge, open an owner request for them before invoking `merge-pr`, so its release takes rule 2.
+When only live steps remain after a `Part of <KEY>` merge, open an owner request for them before invoking `merge-pr`, so its release takes rule 3.
 
 Use the task key wherever the ledger would name an issue: `Outcome: awaiting owner — <request key>`.

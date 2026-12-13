@@ -1,12 +1,14 @@
 # Implement Lifecycle in 2026
 
-**Through 4.9.0 · 12 December 2026**
+**Through 4.10.0 · 13 December 2026**
 
 Three questions shaped this year’s changes. Who is responsible for a check? What evidence shows the change works? When is another round of review worth doing?
 
 The history below groups related versions by the problem they addressed. Links point to the changes that introduced each behavior. The [marketplace changelog](../CHANGELOG.md) has the detailed entries.
 
 ## December · Make a run auditable
+
+**4.10.0 · Resume Docket work.** The lead matches the saved checklist to the assignment before continuing. Temporary milestones can stay local while claims, questions and delivery remain on the [Docket task](../plugins/implement-lifecycle/skills/implement/references/docket-task.md).
 
 **4.9.0 · Show the example before deciding.** A command line can reject a spelling that a library still promises to accept. When compatibility is at risk, the independent verifier tries both paths and reports the result against each path’s contract. Reviewers distinguish predictions from observations. The referee keeps a demonstrated failure open until a fix passes verification.
 

@@ -37,12 +37,11 @@ If this PR delivers the last remaining item of a `Part of #N` issue (every crite
 
 A Docket key (`<KEY>-<n>`) in a `Closes` or `Part of` line is a task, not an issue. Use the Docket MCP tools. If they are not connected, name each key in the merge report as not updated.
 
-Before any `release_task`, check the holder in `get_task`. When this actor doesn't hold the task (a standalone `/merge-pr`, or a run entered by PR number), `claim_task` it first. When another actor holds it, post the comment this reference calls for, leave the status alone, and name the holder in the merge report.
+Read `get_task` first. Release only the lifecycle claim you own. For standalone merges or additional linked tasks, claim only eligible, unheld work you are authorized to deliver. Never take over another session's claim or disturb a pending question, an existing review or a terminal status. When you cannot release, leave the status alone and report why, including any other holder. Post the relevant update as a comment where permitted.
 
-- **Closing reference:**
-  - Post the `Delivered` comment with `comment_on_task` (kind `result`).
-  - Then call `release_task`. Choose status `review` when a human created the task, so the human approves it. Choose `done` only when an agent created it. The creator is in `get_task`.
-- **Partial reference:** post the `Progress Update` comment (kind `progress`). Keep the claim only while this run continues; a run that ends here releases with status `open`.
-- **The last remaining item of a `Part of` task:** handle it like a closing reference.
-- **PR line:** Docket does not link `#<pr-number>`, so write the PR URL in its place.
-- **Only live steps remain:** list them. Release with status `waiting` and comment `Blocked on <request key>` only when an `Owner request:` task for them blocks the task. Otherwise release with status `open` and a comment naming them: a `waiting` task needs a request to resume from.
+After a successful inline merge, let the calling orchestrator finish its concluding checklist before any release, including a partial handback to `open`. Leave a run active for a planned resume. Report checklist failures and proceed with the task update independently. Standalone merges leave checklists alone.
+
+- **Closing reference or last remaining item of a partial task:** pass a concise `Delivered` summary as `release_task.result`, with evidence in `details`. Use status `review` for human-created or pool work and `done` for your own eligible tasks. Respect the review gate.
+- **Partial reference:** post a `Progress Update` (kind `progress`) if continuing. Otherwise release with status `open` and summarize delivery and remaining work in `result`.
+- **Only live steps remain:** list them. When an `Owner request:` task for them blocks the task, release with status `waiting` and include `Blocked on <request key>` in the result. Otherwise use the partial rule.
+- Include the PR URL in each update. Check the release response and report skipped updates.
