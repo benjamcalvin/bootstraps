@@ -12,7 +12,7 @@ Use the Docket MCP tools (`get_context`, `get_task`, `claim_task`, `comment_on_t
 4. **Status.**
    - `done` or `canceled`: report it and stop.
    - `review`: report it and stop, unless the prompt asks to review or address an existing PR.
-   - `waiting` with no owner request: read the question and owner replies in its comments. Stop unless the owner clearly answered. Never repeat the question. If answered, carry the answer forward and continue.
+   - `waiting`: reread the target comments even after handling a linked request. A `Blocked on <request key>` notice clears with that request. Check the latest clarification separately. A past request or its summary cannot answer it. Require a clear subsequent owner reply to the question and carry the answer forward. If any question remains unanswered or the reason for waiting is unclear, stop without claiming or repeating the question.
 5. **Claim.** Check the holder first, including on resume. Stop on another holder or an uncertain handoff, even under a shared handle. Never force a takeover. `claim_task <KEY>` with `lease_minutes: 240`. Renew before expiry and re-claim the same way before Phase 4, before each review round, before each addresser run, before Phase 5, and just before invoking `merge-pr`. A run started with a modifier re-claims at whichever of these points it reaches. A re-claim by the holder renews the lease. If any claim or re-claim shows another holder, report the holder and stop the run without releasing the task.
 6. Read the parent project's body when the task body leans on it (`Project: <KEY>`). Read each linked task the body names.
 
@@ -34,7 +34,7 @@ The orchestrator owns the task and its lifecycle checklist. After Entry, check t
          {"title": "Implement and open the PR", "status": "in_progress"},
          {"title": "Review and address findings"},
          {"title": "Verify the candidate"},
-         {"title": "Merge and report delivery"}
+         {"title": "Merge the verified PR"}
        ]
      }
    }
@@ -42,7 +42,7 @@ The orchestrator owns the task and its lifecycle checklist. After Entry, check t
 
 3. **Batch progress.** Keep the task key, run ID, latest revision and stable step IDs in session context. Use the same task/command envelope for `sync` at phase boundaries, such as PR open and verification complete. Send the run ID as `run`, current `revision` and ordered `steps` (1–100), e.g. `[{"id":"<first>","status":"done"},{"id":"<second>","status":"in_progress"}]`. Missing IDs add steps. Omitted steps follow unchanged. Aim for 5–7 plan calls for eight steps in ordinary work. Record only public outcomes and next actions. Exclude private reasoning, secrets, transcripts and per-command logs.
 4. **Recover safely.** Use a unique `request_id` for each write. After a lost reply retry the identical input as the same actor. On revision conflict, `get`, reconcile edits and use a fresh request ID. After an interruption or owner wait, repeat Entry and reconcile with the task, PR and check evidence before continuing. Leave the run active for a planned resume. Preserve the entry status, run ID, revision, step IDs and remaining work in the session handoff. Stop writes on claim loss.
-5. **Finish your run** when work concludes or is explicitly abandoned, including after inline merge. Sync the actual outcome. Page through `get` with `outstanding:true`. Resolve remaining work or record lasting obligations on durable tasks and explicitly acknowledge reviewed unfinished steps with `acknowledge_unfinished:true`. Then `close` with the run ID, latest revision and status `closed` or `abandoned`. Handle task release separately under Finishing even if checklist sync fails.
+5. **Finish your run** when work concludes or is explicitly abandoned, before releasing the task. For an inline merge, do this after confirming merge success and before the delivery update releases the claim. Releasing to `open` can remove assignment and checklist access. Leave a run active for planned resumption. Sync the actual outcome. Page through `get` with `outstanding:true`. Resolve remaining work or record lasting obligations on durable tasks and explicitly acknowledge reviewed unfinished steps with `acknowledge_unfinished:true`. Then `close` with the run ID, latest revision and status `closed` or `abandoned`. Handle task release separately under Finishing even if checklist sync fails.
 
 ## Delegation
 

@@ -39,7 +39,9 @@ A Docket key (`<KEY>-<n>`) in a `Closes` or `Part of` line is a task, not an iss
 
 Read `get_task` first. Release only the lifecycle claim you own. For standalone merges or additional linked tasks, claim only eligible, unheld work you are authorized to deliver. Never take over another session's claim or disturb a pending question, an existing review or a terminal status. When you cannot release, leave the status alone and report why, including any other holder. Post the relevant update as a comment where permitted.
 
+After a successful inline merge, let the calling orchestrator finish its concluding checklist before any release, including a partial handback to `open`. Leave a run active for a planned resume. Report checklist failures and proceed with the task update independently. Standalone merges leave checklists alone.
+
 - **Closing reference or last remaining item of a partial task:** pass a concise `Delivered` summary as `release_task.result`, with evidence in `details`. Use status `review` for human-created or pool work and `done` for your own eligible tasks. Respect the review gate.
 - **Partial reference:** post a `Progress Update` (kind `progress`) if continuing. Otherwise release with status `open` and summarize delivery and remaining work in `result`.
 - **Only live steps remain:** list them. When an `Owner request:` task for them blocks the task, release with status `waiting` and include `Blocked on <request key>` in the result. Otherwise use the partial rule.
-- Include the PR URL in each update. Check the release response and report skipped updates. Leave checklist management to the calling orchestrator.
+- Include the PR URL in each update. Check the release response and report skipped updates.
