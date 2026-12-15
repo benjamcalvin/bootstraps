@@ -6,7 +6,7 @@ description: >-
   Triggers: /implement, $implement-lifecycle:implement, implement this, build this feature
 license: MIT
 metadata:
-  version: "4.10.0"
+  version: "4.11.0"
   tags: ["implement", "lifecycle", "review", "tdd"]
   author: benjamcalvin
 ---
@@ -56,7 +56,7 @@ Decision: <cite pass or run when due, and why>. Compare tree and inputs before a
 
 ### Entry Point
 
-Resume a target's pending owner request first. Leading token: `#N` → issue criteria; Docket `KEY-N` → `references/docket-task.md`; bare number → `gh pr view <n> --json number,title,state`; else freeform. Modifiers: *(none)* → full lifecycle (Phases 1–6, or 4–6 on PR); `"just review"` / `"review only"` → classify + Steps A–C + ledger; `"address the review feedback"` → addresser + ledger; `"review and address"` → Phase 4 + ledger; `"skip planning"` / `"just implement"` → pass to `forge-author`.
+Resume pending owner requests first. Target: `#N` → issue criteria; Docket `KEY-N` → `references/docket-task.md` (Delegation before dispatch); bare number → `gh pr view <n> --json number,title,state`; else freeform. Modifiers: *(none)* → full lifecycle (Phases 1–6, or 4–6 on PR); `"just review"` / `"review only"` → classify + Steps A–C + ledger; `"address the review feedback"` → addresser + ledger; `"review and address"` → Phase 4 + ledger; `"skip planning"` / `"just implement"` → pass to `forge-author`.
 
 ### Phase 1–3: Implement & Create PR
 
