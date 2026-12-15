@@ -10,7 +10,7 @@ A hung test or a child that ends its turn with a process still running costs far
 
 1. Ask the child for a one-line status through a continuation.
 2. If a process it started is hung (no output, well past its earlier duration), stop only that process and tell the child to continue, bounding or investigating the command.
-3. If the child is unresponsive or lost, spawn a fresh child for the same role with the current PR state.
+3. If the child is unresponsive or lost, first follow [Recover by ID](docket-task.md#delegation) for any registered Docket assignment. Resume accepted work in its original execution or escalate for owner reconciliation. Only spawn a fresh child for the same role with the current PR state when no assignment remains unresolved.
 4. If the fresh child stalls the same way, stop and escalate with the evidence.
 
 Record each intervention (time, child, action, outcome) for the run ledger's stalls line.

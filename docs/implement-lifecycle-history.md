@@ -1,12 +1,14 @@
 # Implement Lifecycle in 2026
 
-**Through 4.10.0 · 13 December 2026**
+**Through 4.11.0 · 14 December 2026**
 
 Three questions shaped this year’s changes. Who is responsible for a check? What evidence shows the change works? When is another round of review worth doing?
 
 The history below groups related versions by the problem they addressed. Links point to the changes that introduced each behavior. The [marketplace changelog](../CHANGELOG.md) has the detailed entries.
 
 ## December · Make a run auditable
+
+**4.11.0 · Delegate one Docket step.** Bootstraps controls the [handoff](../plugins/implement-lifecycle/skills/implement/references/docket-task.md#delegation) in the `implement` skill before Claude Code’s `Agent`, Codex’s `spawn_agent`, Antigravity’s `invoke_subagent` or `swarm`, OpenCode’s `subagent` and Pi’s `pi-subagents` launch. The host supplies isolation and Docket access. Outside the skill, forward the assignment and worker brief manually.
 
 **4.10.0 · Resume Docket work.** The lead matches the saved checklist to the assignment before continuing. Temporary milestones can stay local while claims, questions and delivery remain on the [Docket task](../plugins/implement-lifecycle/skills/implement/references/docket-task.md).
 

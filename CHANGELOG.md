@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `implement-lifecycle` 4.11.0 lets a lead register an authorized worker on a pending Docket step, resume by ID and check delegated work before release.
 - `implement-lifecycle` 4.10.0 resumes verified Docket runs and batches public milestones. The lead keeps task claims, owner questions and release results independent of optional checklist support.
 - `implement-lifecycle` 4.9.0 puts examples before review decisions. The verifier probes distinct callers when compatibility is at risk. Writer prompts carry the tested inputs and an explicit decision on reusing focused checks, including during corrections. [Lifecycle history](docs/implement-lifecycle-history.md)
 - `implement-lifecycle` 4.8.0 gives each delegated role a distinct ID (see the README migration table). The optional ledger compares requested workers with observed skill loads. Reviews trace failures to supported callers and verification feeds observed outcomes into the final decision.
