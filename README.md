@@ -245,7 +245,9 @@ Provides a shared lifecycle orchestrator, a rule-guided merge skill, two coding/
 | `eagle-reviewer` | Unified holistic reviewer covering **security**, **simplicity**, and **quality**. Defaults to 1 instance; scales to 2–3 parallel instances splitting surface area or focus only for very large/complex changes. |
 | `atlas-docs` | Reviews docs and specs in parallel with verification when needed. For Low changes confined to docs, skill wording or tests, the general reviewer also covers docs unless the project requires an independent docs reviewer. |
 
-**New in 4.12.0.** On a Docket task every delegate gets its own checklist step. Where the host gives the child a separate Docket execution, the lead registers a child run that the worker accepts, updates and finishes. Otherwise the lead tracks the step. The lead posts one progress comment per phase.
+**New in 4.12.1.** Claude Code leads never name sub-agents, keep the check-in timer running while a child works, and stop a finished child's background work, so a lost report cannot let a claim lease expire.
+
+**4.12.0.** On a Docket task every delegate gets its own checklist step. Where the host gives the child a separate Docket execution, the lead registers a child run that the worker accepts, updates and finishes. Otherwise the lead tracks the step. The lead posts one progress comment per phase.
 
 **4.9.0.** Review findings give the input and expected effect before the proposed fix. Reviewers label predictions. When shared behavior risks breaking compatibility, the independent verifier exercises the changed entry point and a distinct supported caller where available. The referee compares the observed effects with each caller’s contract. See the [lifecycle history](docs/implement-lifecycle-history.md).
 
