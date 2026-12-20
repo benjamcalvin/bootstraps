@@ -2,7 +2,19 @@
 
 Read this when the target is a Docket task key, `<KEY>-<n>` (for example `DKT-12`), instead of a GitHub issue. The task plays the issue's role for the whole run. Its body is the spec and acceptance criteria, its comments are the discussion, and its links are the dependencies.
 
-Use the Docket MCP tools (`get_context`, `get_item`, `claim_task`, `comment_on_item`, `create_tasks`, `edit_body`, `release_task`). Pass a single task key in `item`. If the tools are disconnected, stop and report `Docket tools unavailable — cannot read <KEY>`. Never guess a task's content.
+Use the Docket MCP tools (`get_context`, `get_item`, `claim_task`, `comment_on_item`, `manage_plan`, `create_tasks`, `edit_body`, `release_task`). Pass a single task key in `item`. If the tools are disconnected, reconnect once, then stop and report `Docket tools unavailable — cannot read <KEY>`. Never guess a task's content. Never reach Docket through a hand-built HTTP client or bridge.
+
+## Call shapes
+
+Copy these shapes with real IDs. Each write that takes a `request_id` gets a fresh one. `comment_on_item` takes `body`, never `comment`. The lease is always 240 minutes.
+
+```text
+claim_task      {"item":"DKT-12","lease_minutes":240,"plan":["Implement and open the PR","Review and address findings","Verify the candidate","Merge the verified PR"]}
+comment_on_item {"item":"DKT-12","kind":"progress","body":"Round 1: 2 Action Required accepted","extend_lease_minutes":240}
+manage_plan     {"item":"DKT-12","command":{"action":"start","role":"implement","request_id":"start-1","steps":[{"title":"Implement and open the PR"},{"title":"Review and address findings"}]}}
+manage_plan     {"item":"DKT-12","command":{"action":"sync","run":"<run>","revision":3,"request_id":"sync-2","steps":[{"id":"<s1>","status":"done"},{"id":"<s2>","status":"in_progress"},{"id":"<s3>"},{"id":"<s4>"}]}}
+release_task    {"item":"DKT-12","status":"review","result":"<one-line outcome>","details":"<evidence>","delegate_runs":["<child>"]}
+```
 
 ## Entry
 
@@ -13,44 +25,29 @@ Use the Docket MCP tools (`get_context`, `get_item`, `claim_task`, `comment_on_i
    - `done` or `canceled`: report it and stop.
    - `review`: report it and stop, unless the prompt asks to review or address an existing PR.
    - `waiting`: reread the target comments even after handling a linked request. A `Blocked on <request key>` notice clears with that request. Check the latest clarification separately. A past request or its summary cannot answer it. Require a clear subsequent owner reply to the question and carry the answer forward. If any question remains unanswered or the reason for waiting is unclear, stop without claiming or repeating the question.
-5. **Claim.** Check the holder first, including on resume. Stop on another holder or an uncertain handoff, even under a shared handle. Never force a takeover. `claim_task <KEY>` with `lease_minutes: 240`. Renew before expiry and re-claim the same way before Phase 4, before each review round, before each addresser run, before Phase 5, and just before invoking `merge-pr`. A run started with a modifier re-claims at whichever of these points it reaches. A re-claim by the holder renews the lease. If any claim or re-claim shows another holder, report the holder and stop the run without releasing the task.
-6. Read the parent project's body when the task body leans on it (`Project: <KEY>`). Read each linked task the body names.
+5. **Claim.** Check the holder first, including on resume. Stop on another holder, `held by another execution of this agent` or an uncertain handoff, even under a shared handle. Never force a takeover. Claim with the `claim_task` shape, passing `plan` titles for the phases in scope (no handback step) unless this execution already has an active run. If the tool rejects `plan` as an argument, claim without it. If a successful receipt shows no checklist (for example `Automatic planning needs a writable journal and an execution ID`), never repeat the claim: check `manage_plan` `list` with `mine:true`, then `start` once if writable. A run started with a modifier claims the same way.
+6. **Leftover runs.** Page through `manage_plan` `list` for active runs by your actor from another execution, other than children of your own run. Only their original execution or the owner can close them, so never force a claim to retire one. Name each run ID in your handback `details` so the owner can close it.
+7. Read the parent project's body when the task body leans on it (`Project: <KEY>`). Read each linked task the body names.
 
-## Temporary milestones
+## Checklist and progress
 
-The orchestrator owns the task and its lifecycle checklist. After Entry, check the tasks tool inventory for `manage_plan` on multi-step work, including tasks with subtasks. Refresh or reconnect if advertised but missing. If absent, denied, read-only or offline, keep unsaved steps in context and continue permitted task work. Report any unsynced state at handoff. Never mirror the checklist into task comments, subtasks or the PR ledger. Plan writes never renew the lease, answer a question or change task status.
+The lead owns the task, its claim and the checklist. If `manage_plan` is advertised but missing, refresh or reconnect once. If absent, denied, read-only or offline, keep steps in context, continue permitted task work and report unsynced state at handoff. Plan writes never renew the lease, answer a question or change task status.
 
-1. **Find the right run.** Inspect active summaries in `get_item` or the claim. The preview can be partial. On reconnect, before starting a run or when evidence is incomplete, page through `list` with `mine:true`, following `next_cursor` with the same filters (omit `mine` on older servers if needed). Use `get` to verify the saved run ID, task, actor, execution, role and steps against this assignment. Resume only a confirmed active match in the original execution (`you`). Never pick the newest by default, even for the same actor. Leave unrelated runs alone. On ambiguity or failed lookup, stay local and leave existing runs untouched.
-2. **Start once** for genuinely new work. For example, send this to `manage_plan` with a fresh request ID and only the phases in scope:
-
-   ```json
-   {
-     "item": "DKT-12",
-     "command": {
-       "action": "start",
-       "role": "implement",
-       "request_id": "example-start",
-       "steps": [
-         {"title": "Implement and open the PR"},
-         {"title": "Review and address findings"},
-         {"title": "Verify the candidate"},
-         {"title": "Merge the verified PR"}
-       ]
-     }
-   }
-   ```
-
-3. **Batch progress.** Keep the task key, run ID, latest revision and stable step IDs in session context. Use the same item/command envelope for `sync` at phase boundaries, such as PR open and verification complete. Send the run ID as `run`, current `revision` and ordered `steps` (1–100), e.g. `[{"id":"<first>","status":"done"},{"id":"<second>","status":"in_progress"}]`. Missing IDs add steps. Omitted steps follow unchanged. Aim for 5–7 plan calls for eight steps in ordinary work. Record only public outcomes and next actions. Exclude private reasoning, secrets, transcripts and per-command logs.
-4. **Recover safely.** Use a unique `request_id` for each write that accepts one. After a lost reply retry the identical input from the same execution. On revision conflict, `get`, reconcile edits and use a fresh request ID. After an interruption or owner wait, repeat Entry and reconcile with the task, PR and check evidence before continuing. Leave the run active for a planned resume. Preserve the entry status, run ID, revision, step IDs, remaining work and each worker’s host handle, child run ID and registration request ID in the session handoff. Stop writes on claim loss.
-5. **Finish your run** when work concludes or is explicitly abandoned, before releasing the task. For an inline merge, do this after confirming merge success and before the delivery update releases the claim. Releasing to `open` can remove assignment and checklist access. Leave a run active for planned resumption. Sync the actual outcome. Page through `get` with `outstanding:true`. Resolve remaining work or record lasting obligations on durable tasks and explicitly acknowledge reviewed unfinished steps with `acknowledge_unfinished:true`. Then `close` with the run ID, latest revision and status `closed` or `abandoned`. Report sync failures. Apply the delegation checks below before any release under Finishing.
+1. **Find the right run.** Keep the task key, run ID, latest revision and step IDs in session context. On reconnect or incomplete evidence, page `list` with `mine:true` and the same filters. Use `get` to check run ID, task, actor, execution, role and steps against this assignment. Resume only a confirmed active match in this execution (`you`), never the newest by default. On ambiguity, stay local.
+2. **Phase points.** Before Phase 4, before each review round, before each addresser run, before Phase 5 and just before `merge-pr`:
+   - Sync the full checklist with the `sync` shape. Send every step in its current order with its `id`, and append new steps by `title` at the end. The server moves received steps to the front, so a partial list scrambles the order. Keep a step with a live child outstanding.
+   - Post one `progress` comment with the outcome, using the shape above. It renews the lease, so never re-claim separately. Before Phase 4 the comment is `Implementation PR created: <PR URL> — <PR title>`. Later examples: `Round 1: 2 Action Required accepted`, `Verification PASS on <head>`.
+   - Put logs in `details` or `audience: "agent"`. Post outcomes, not narration, and no other progress comments. If a reply shows another holder or a lost claim, stop writes and report.
+3. **Recover safely.** After a lost reply, retry the identical input from the same execution. On a revision conflict, `get`, reconcile and use a fresh request ID. After an interruption or owner wait, repeat Entry and reconcile with the task, PR and check evidence. Preserve the entry status, run ID, revision, step IDs, remaining work and each worker's host handle, child run ID and registration request ID in the session handoff.
+4. **Finish your run** before releasing the task, including after an inline merge and before the delivery release. Leave a run active only for a planned resume. Sync the actual outcome. Page `get` with `outstanding:true`. Resolve remaining work or record lasting obligations on durable tasks, and acknowledge reviewed unfinished steps with `acknowledge_unfinished:true`. Then `close` with the run ID, latest revision and status `closed` or `abandoned`. Apply the delegation checks below before any release.
 
 ## Delegation
 
-By default tell children outside the payload to report back and leave Docket writes to the lead. Quick lookups, read-only help, independent review and verification create no runs. Give outcomes needing their own owner, deadline or follow-up a durable task.
+Every delegate (`forge-author`, `wrench-revisions`, each `eagle-reviewer`, `atlas-docs`, `scout-verifier`) gets a step in your checklist. While you hold an active checklist, register a child run on that step before launch. Only a separate execution of this agent can accept it, and a child sharing your Docket MCP connection shares your execution. Never register a run the child cannot accept. When the adapter does not say, register the first child. If its `accept` is refused, abandon that pending run and use the fallback for the rest of the run.
 
-Register a step only with explicit authorization for a substantive contribution you will verify now. Require control of the launch, `manage_plan` and a separate execution of the same agent with journal access. The host enforces access. A role or prompt grants none. Otherwise keep the default. For external launches, manually forward the assignment and any existing authorized worker brief.
+**Fallback.** Use it with no separate child execution, no checklist, a child without Docket tools or the 16-child limit. Sync the step `in_progress` at launch and `done` after you verify the result. Tell the child, outside the payload, to report back and leave Docket writes to the lead. Record `Docket: lead-tracked (<reason>)` for that child in the ledger. Quick lookups and read-only help need neither.
 
-1. **Before launch**, select a pending step by ID in your active run. Save the exact assignment and a fresh request ID. For example, substitute real IDs in this `manage_plan` call:
+1. **Before launch**, add or select a pending step by ID. Save the exact assignment and a fresh request ID. For example:
 
    ```json
    {
@@ -66,15 +63,22 @@ Register a step only with explicit authorization for a substantive contribution 
    }
    ```
 
-2. **Hand off once.** Save the child run ID before launch and the host handle on receipt. Outside the payload, replace the default Docket instruction with the exact assignment, explicit permission to write only that child journal in Docket and the returned worker brief verbatim. Require the worker to check the assignment and parent step with `get_item({"item":"<KEY>","run":"<child>"})`, then use `manage_plan` to `accept`, update its own steps with `todos` and `finish` only when complete. The worker returns findings, blockers and run ID. It must never claim, edit the parent, release or pass on this assignment. Only separately authorized nested work may repeat this process on a distinct pending step of the accepted child.
-3. **Recover by ID.** Replay a lost registration reply with identical input and request ID. Check both host and journal before retrying dispatch. Resume the original worker and run, never launch twice on uncertainty. If launch fails or tools or the brief are missing, confirm the worker cannot still accept and inspect the run. Explicitly abandon an unaccepted child before falling back. For accepted work resume that execution or seek owner reconciliation. If state is unknown, preserve the IDs and report the blocker.
-4. **Verify from leaves up.** Refresh the parent revision after registration. Check the exact child is closed with zero outstanding steps and verify its findings before marking the parent step done. Reconcile abandoned work explicitly. Never finish the parent or release with unresolved assignments. Before every release, including inline merge and parking, check the whole delegated tree and pass completed delegate IDs for this task in `release_task.delegate_runs` (up to 16, including reported independent runs). Omit this field when empty. Stop on failed checks. Never retry by dropping IDs.
+2. **Hand off once.** Save the child run ID before launch and the host handle on receipt. Outside the payload, forward the exact assignment and the returned worker brief verbatim. The worker reads `get_item({"item":"<KEY>","run":"<child>"})`, then writes only that run with `manage_plan` `accept`, `todos` and `finish`, plus optional plain `audience: "agent"` comments. It returns findings, blockers and the run ID. It never claims, releases, posts `progress` or questions, edits the parent or passes on the assignment.
+3. **Recover by ID.** Replay a lost registration reply with identical input and request ID. Check both host and journal before retrying dispatch. Resume the original worker and run, never launch twice on uncertainty. If launch fails or tools or the brief are missing, confirm the worker cannot still accept, then abandon the unaccepted child before falling back. For accepted work, resume that execution or seek owner reconciliation. If state is unknown, preserve the IDs and report the blocker.
+4. **Verify from leaves up.** Refresh the parent revision after registration. Check the exact child is closed with zero outstanding steps and verify its findings before marking the parent step done. Reconcile abandoned work explicitly. Before every release, including inline merge and parking, check the whole delegated tree and pass completed child IDs for this task in `release_task.delegate_runs` (up to 16). Omit the field when empty. Stop on failed checks. Never retry by dropping IDs.
 
-Children may lack the Docket tools, so pass the task inline. The `forge-author` payload is `Payload: <KEY> <task title>`, followed by exactly two things: the task body verbatim, and any relevant owner answers to the task question or linked request. Omit the rest of the discussion.
+Children may lack the Docket tools, so always pass the task inline. The `forge-author` payload is `Payload: <KEY> <task title>`, followed by exactly two things: the task body verbatim, and any relevant owner answers to the task question or linked request. Omit the rest of the discussion.
 
 The PR description links the task as it would an issue: `Closes <KEY>` only when this PR's diff completes the task, live steps included, and `Part of <KEY>` otherwise. GitHub does not act on either line; `merge-pr` does.
 
-After the PR opens, post `comment_on_item <KEY>` (kind `progress`): `Implementation PR created: <PR URL> — <PR title>`.
+## Projects and chunk tasks
+
+When the target is a project or a list of chunk tasks, treat each chunk as its own target. Claim it with its own checklist before delegating its work, link its PR with `Closes <chunk KEY>` and let `merge-pr` complete it when that PR merges. Never work a chunk unclaimed or close chunks together at the end.
+
+## Outages and session end
+
+- After reconnecting, reconcile each task you touched: claim it, sync its checklist, then continue or release. Stop on `held by another execution`. Never `complete_task` a task you do not hold.
+- Before the session ends, release or hand off every claim you hold, as Finishing says.
 
 ## Owner requests
 
@@ -107,12 +111,12 @@ When `convergence-recovery.md` revises or clarifies the issue, edit the task bod
 
 ## Finishing
 
-After a merge, `merge-pr` posts the delivery or progress comment and sets the task's status: see its issue-updates reference, under Docket tasks. Do not release twice. For other terminal paths, including a parked run, check the current holder and release your claim with a concise human-readable `result` and evidence in `details`. Two exceptions release nothing: a stop before Entry step 5, which never claimed, and a stop because another actor holds the task. Otherwise apply the first matching rule:
+After a merge, `merge-pr` releases the task with the only delivery update: see its issue-updates reference, under Docket tasks. Do not release twice. For other terminal paths, including a parked run, check the current holder and release your claim with a concise human-readable `result` and evidence in `details`. Two exceptions release nothing: a stop before Entry step 5, which never claimed, and a stop because another actor or execution holds the task. Otherwise apply the first matching rule:
 
 1. **Pending task question:** preserve `waiting`. Release any remaining claim to `waiting` without repeating the question.
 2. **A review-only or address-only run on a task that was in `review` at Entry step 1:** release with status `review` and include the outcome plus `Blocked on <request key>` if it opened an owner request.
 3. **The run opened an `Owner request:` task, or is blocked on one:** release with status `waiting` and include `Blocked on <request key>`.
-4. **Any other exit:** release with status `open` and a result giving the reason the run stopped.
+4. **Any other exit before a merge:** release with status `open` and a result giving the reason the run stopped.
 
 When only live steps remain after a `Part of <KEY>` merge, open an owner request for them before invoking `merge-pr`, so its release takes rule 3.
 

@@ -3,7 +3,7 @@ name: wrench-revisions
 description: "Delegated implement-lifecycle worker: address accepted review findings when running standalone or fresh on an existing PR."
 license: MIT
 metadata:
-  version: "4.11.0"
+  version: "4.12.0"
   tags: ["implement", "address", "subagent"]
   author: benjamcalvin
   opencode/autoinvoke: false
@@ -21,11 +21,11 @@ $ARGUMENTS
 
 Report command, result, tested tree, relevant inputs, environment and duration for each attempt. Compare tree and inputs before and after commit or amend. Cite a focused check without repeating it only if the latest applicable attempt passed, no failure of that check remains unresolved, command, inputs and environment match, and no fresh gate is due. Rerun on changed or uncertain inputs (including dependencies, generated files, hooks or HEAD-sensitive checks). Preserve red-green evidence and all project and assigned gates. Defer suites until due.
 
-You are the **addresser**: fix accepted review findings (and only those), ensure automated tests/build pass, and push. **Stay focused on the task at hand; do not overthink** — apply the smallest direct fix without expanding scope. Use the inline findings supplied in the prompt when orchestrated. When standalone without findings, fetch PR metadata and comments via `gh pr view <pr-number> --comments`.
+You are the **addresser**: fix accepted review findings (and only those), ensure automated tests/build pass, and push. **Stay focused on the task at hand; do not overthink** — apply the smallest direct fix without expanding scope. Use the inline findings supplied in the prompt when orchestrated. When standalone without findings, fetch PR metadata and comments via `gh pr view <pr-number> --comments`. Docket writes need a registered run: only its `accept`, `todos`, `finish` and `audience: "agent"` comments.
 
 For `final checks <PR> <head> <commands>`, confirm the worktree and PR head match that commit, run only the assigned checks using Step 2’s failure handling, and return commands, commit, environment, results and observed durations without edits.
 
-**Guard for addressing findings:** If no actionable findings are supplied or present on the PR, stop immediately and report it.
+If no actionable findings are supplied or present on the PR, stop and report it.
 
 ### Step 1: Address Each Finding
 

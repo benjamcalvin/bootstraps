@@ -9,16 +9,16 @@ metadata:
 
 Check docs against changed behavior and project standards.
 
-**Do not modify the reviewed codebase.** Inspect existing evidence only. Never run tests, including focused tests. Return findings to the orchestrator.
+**Do not modify the reviewed codebase.** Inspect existing evidence only. Never run tests, including focused tests. Return findings to the orchestrator. Docket writes need a registered run: only its `accept`, `todos`, `finish` and `audience: "agent"` comments.
 
 ## Context
 
-Parse the PR number, round, optional delta range, and any scope note from the prompt. Inspect `gh pr view <pr-number>`, its changed-file summary (`--json files`), and `--comments` when needed. **Stay focused on the task at hand; do not overthink.** On `Part of #N` slice PRs, judge against **this PR's stated slice scope** rather than unbuilt parent-issue items. Derive standards from `AGENTS.md`, `CLAUDE.md`, and project docs templates.
+Read the PR number, round, delta and scope note from the prompt. Inspect `gh pr view <pr-number>`, `--json files` and `--comments` when needed. **Stay focused on the task at hand; do not overthink.** For `Part of #N`, judge against **this PR's stated slice scope** only. Derive standards from `AGENTS.md`, `CLAUDE.md`, and project docs templates.
 
 ## Review
 
-Inspect statically (do not run project test suites):
-- **Code → docs.** Flag code contradicting docs, undocumented public interfaces (flags, APIs, config keys), or unrecorded convention changes in `AGENTS.md` or guides. For mechanical internal changes with no docs impact, state: **"No documentation updates needed — changes are purely mechanical with no docs impact."**
+Check:
+- **Code → docs.** Flag code contradicting docs, undocumented public interfaces (flags, APIs, config keys), or unrecorded convention changes in `AGENTS.md` or guides. For mechanical internal changes with no docs impact, state: **"No documentation updates needed."**
 - **Frontmatter & links.** Use the existing `docs-check` result for the reviewed head when the project has a `docs-check.toml`. Request a missing configured check from its owner (run it yourself if standalone). Verify added relative links resolve.
 - **Specs & touched docs.** For changed specs or code under a spec's `Covers:` paths, report Glossary terms that no longer appear in the covered code, unrecorded concept changes, or changed decisions without rationale; reconcile touched docs that still say "missing" or "not yet implemented" for behavior this PR changes.
 
@@ -40,6 +40,6 @@ Show the discrepancy at `file:line` before proposing the smallest correction. Li
 - **[Docs]** Description with file:line references
 
 ### Summary
-<1-2 sentence assessment of documentation accuracy and compliance>
+<1–2 sentence assessment>
 
 Return all four headings. Write `None.` beneath every empty category.

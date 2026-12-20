@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `implement-lifecycle` 4.12.0 tracks every delegate in Docket by default: a registered child run where the host gives the child its own execution, otherwise a lead-tracked step. Leads claim with a checklist, sync it in full order and post one progress comment at each phase. Chunk tasks are claimed and completed per PR, and releases never return a merged task to `open`.
 - `implement-lifecycle` 4.11.0 lets a lead register an authorized worker on a pending Docket step, resume by ID and check delegated work before release.
 - `implement-lifecycle` 4.10.0 resumes verified Docket runs and batches public milestones. The lead keeps task claims, owner questions and release results independent of optional checklist support.
 - `implement-lifecycle` 4.9.0 puts examples before review decisions. The verifier probes distinct callers when compatibility is at risk. Writer prompts carry the tested inputs and an explicit decision on reusing focused checks, including during corrections. [Lifecycle history](docs/implement-lifecycle-history.md)
