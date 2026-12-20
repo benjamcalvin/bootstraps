@@ -44,6 +44,6 @@ After a successful inline merge, let the calling orchestrator finish its conclud
 A release `result` is the only delivery update, never also a `Delivered` comment. Never release to `open` after a merge.
 
 - **Closing reference or last remaining item of a partial task:** pass a concise `Delivered` summary as `release_task.result`, with evidence in `details`. Use status `review` for human-created or pool work and `done` for your own eligible tasks. Respect the review gate.
-- **Partial reference:** if the run continues on the task, keep the claim and post a `Progress Update` as a `progress` comment with `body` and `extend_lease_minutes: 240`. Otherwise release with status `review` and summarize delivery and remaining work in `result`.
+- **Partial reference:** the run continues only when this same session will work the task again before it ends, such as the next chunk in this run. Then keep the claim and post a `Progress Update` as a `progress` comment with `body` and `extend_lease_minutes: 240`. Otherwise release with status `review` and summarize delivery and remaining work in `result`.
 - **Only live steps remain:** list them. When an `Owner request:` task for them blocks the task, release with status `waiting` and include `Blocked on <request key>` in the result. Otherwise use the partial rule.
 - Include the PR URL in each update. Check the release response and report skipped updates.
