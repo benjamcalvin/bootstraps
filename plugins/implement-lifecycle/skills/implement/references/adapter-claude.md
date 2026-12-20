@@ -4,4 +4,6 @@ Spawn a fresh isolated subagent whose prompt begins `Use the implement-lifecycle
 
 For supervision, launch children in the background. Use a background Bash `sleep <interval>` as the check-in timer (its exit re-invokes you, as does a child's completion). Read a child's last activity from its output file's modification time (`stat`); never read that file in full.
 
+Never pass `name` when spawning a sub-agent: reports from named sub-agents arrive as idle notifications that can be truncated or lost. Before ending a turn while any child is still running, make sure a check-in timer is pending, with an interval shorter than the remaining Docket lease, so a lost completion cannot stall the run past the lease. Once a child's role is done, stop any background tasks that child started with `TaskStop` (never your own check-in timer) so a leftover process cannot hold the run open.
+
 For continuations (addressing feedback, follow-up delta reviews, clarifications, and re-verification), reuse that existing subagent via `resume: "<agentId>"` on the Agent tool (or `SendMessage` when available) rather than spawning a new subagent. Continue the existing `forge-author` author agent directly with its findings payload (using its Continuation Mode without loading a second skill).

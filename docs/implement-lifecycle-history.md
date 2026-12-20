@@ -1,12 +1,14 @@
 # Implement Lifecycle in 2026
 
-**Through 4.12.0 · 19 December 2026**
+**Through 4.12.1 · 19 December 2026**
 
 Three questions shaped this year’s changes. Who is responsible for a check? What evidence shows the change works? When is another round of review worth doing?
 
 The history below groups related versions by the problem they addressed. Links point to the changes that introduced each behavior. The [marketplace changelog](../CHANGELOG.md) has the detailed entries.
 
 ## December · Make a run auditable
+
+**4.12.1 · Keep Claude Code runs inside the lease.** Claude Code leads no longer name sub-agents, because named sub-agents return their reports as idle notifications that can be truncated or lost. They start the check-in timer before ending a turn with a child running and stop finished children's background work, so a lost completion cannot stall a run past its claim lease.
 
 **4.12.0 · Track every delegate.** An audit of a week of runs found reversed checklists, orphaned runs, stray lease lengths and argument errors. The [Docket reference](../plugins/implement-lifecycle/skills/implement/references/docket-task.md) now gives literal call shapes and syncs the full checklist in order. It also gives every delegate a child run or a lead-tracked step, and posts one progress comment per phase. Leftover runs from an earlier execution are reported to the owner, since only their original execution can close them.
 
