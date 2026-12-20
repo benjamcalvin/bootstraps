@@ -11,3 +11,5 @@ For sequential work and noninteractive runs, use foreground calls. Omit `backgro
 - For corrections, delta review and rechecks, pass the existing `sessionID` to `subagent`. If interrupted, resume unfinished work against the current head. Never start a duplicate while it is active.
 
 For supervision use the session's last-updated time at the check-in interval. Avoid tight polling.
+
+At the start of a run, compare the loaded `implement` skill's own `SKILL.md` `metadata.version` with the `version` in main's `package.json` (`gh api "repos/benjamcalvin/bootstraps/contents/plugins/implement-lifecycle/package.json?ref=main" --jq .content | base64 -d`), numerically by major, minor, then patch (4.9.0 is older than 4.12.2). If the loaded version is older, tell the user in one line to run `opencode plugin update "github:benjamcalvin/bootstraps#main::path:plugins/implement-lifecycle"`, and continue on the loaded version. Skip silently on any error (`gh` missing, unauthenticated or unreachable).
