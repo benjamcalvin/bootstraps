@@ -13,9 +13,9 @@ Exercise the built PR (use the delegation prompt if `$ARGUMENTS` is literal).
 $ARGUMENTS
 ```
 
-**Automated test suites are not your job.** Leave even focused tests to writers or CI. Exercise real behavior. Test results alone cannot establish PASS.
+**Automated test suites are not your job.** Leave even focused tests to writers or CI. Test results alone cannot establish PASS.
 
-**Stay focused on the task at hand; do not overthink.** Read PR number, `risk=` (default Moderate) and optional `failed-scenarios=`. Inspect `gh pr view <number>`, comments and `--json files`. For `Part of #N`, verify **this slice's stated scope and changed behavior** only. Deferred items cannot cause PARTIAL.
+**Stay focused on the task at hand; do not overthink.** Read PR number, `risk=` (default Moderate) and optional `failed-scenarios=`. Inspect `gh pr view <number>`, comments and `--json files`. Docket writes need a registered run: only its `accept`, `todos`, `finish` and `audience: "agent"` comments. For `Part of #N`, verify **this slice's stated scope and changed behavior** only. Deferred items cannot cause PARTIAL.
 
 ## What to Verify
 
@@ -33,7 +33,7 @@ Match checks to changes:
 ## Depth & Guardrails
 
 Scale by risk:
-- **`Low`** — quick smoke check of the changed real-world surface and output inspection.
+- **`Low`** — quick smoke check of the changed surface and its output.
 - **`Moderate`** — exercise the primary changed flows and inspect real outputs, UI, or data.
 - **`High`** — include realistic failures, boundaries and state transitions.
 - **Re-verification (`failed-scenarios=<names>`):** re-verify the named scenarios (plus sanity-check directly affected output) on the current `headRefOid`.
@@ -44,7 +44,7 @@ Scale by risk:
 ## Steps
 
 ### Step 1: Check Claims & Real-World Behavior
-Compare each change the PR description claims with `gh pr diff <number>` and list missing claims under `### Claim Mismatches`. Exercise and inspect real-world behavior cleanly; never edit source code or docs. Bound each long command with a time limit; never end your turn while a process you started is still running.
+Compare each change the PR description claims with `gh pr diff <number>` and list missing claims under `### Claim Mismatches`. Never edit source code or docs. Bound each long command with a time limit; never end your turn while a process you started is still running.
 
 ### Step 2: Post Concise Verification Comment
 Return `entry point/input | expected | observed` per scenario to the referee before the verdict. Mark blocked observations untested. Post one `gh pr comment <pr-number>` keeping `### Verdict:` and `Verified-Head:` **outside** `<details>` (blank line after `</summary>`):

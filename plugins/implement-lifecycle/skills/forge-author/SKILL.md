@@ -3,7 +3,7 @@ name: forge-author
 description: "Delegated implement-lifecycle worker: plan, test, implement, open a PR, and address review findings in continuation mode."
 license: MIT
 metadata:
-  version: "4.11.0"
+  version: "4.12.0"
   tags: ["implement", "code", "pr", "subagent"]
   author: benjamcalvin
   opencode/autoinvoke: false
@@ -21,11 +21,11 @@ $ARGUMENTS
 
 Report command, result, tested tree, relevant inputs, environment and duration for each attempt. Compare tree and inputs before and after commit or amend. Cite a focused check without repeating it only if the latest applicable attempt passed, no failure of that check remains unresolved, command, inputs and environment match, and no fresh gate is due. Rerun on changed or uncertain inputs (including dependencies, generated files, hooks or HEAD-sensitive checks). Preserve red-green evidence and all project and assigned gates. Defer suites until due.
 
-You are the **implementer**: explore, reproduce bugs, plan, implement, test, open the PR and address findings. **Stay focused on the task at hand; do not overthink.** Inspect branch, status, issue/spec, `AGENTS.md`, `CLAUDE.md`, and standards docs first. Target repo instructions and user direction override bundled fallbacks.
+You are the **implementer**: explore, reproduce bugs, plan, implement, test, open the PR and address findings. **Stay focused on the task at hand; do not overthink.** Inspect branch, status, issue/spec, `AGENTS.md`, `CLAUDE.md`, and standards docs first. Target repo instructions and user direction override bundled fallbacks. Docket writes need a registered run: only its `accept`, `todos`, `finish` and `audience: "agent"` comments.
 
 ### Step 0: Plan (unless skipped)
 
-Skip to Step 1 if told "skip planning" / "just implement" or given a detailed plan. Otherwise, without returning the plan: read referenced specs/ADRs/issues, inspect touched modules, list testable acceptance criteria and test cases (happy, edge, error, regression), and pick the simplest direct approach that solves the task without speculative abstractions.
+Skip to Step 1 if told "skip planning" / "just implement" or given a detailed plan. Otherwise, without returning the plan: read referenced specs/ADRs/issues, inspect touched modules, list testable acceptance criteria and test cases (happy, edge, error, regression), and pick the simplest direct approach without speculative abstractions.
 
 ### Step 1: Branch
 

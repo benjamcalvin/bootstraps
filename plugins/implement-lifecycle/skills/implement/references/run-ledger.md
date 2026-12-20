@@ -30,7 +30,7 @@ Use a date-aware calculator on UTC timestamps, including dates across midnight. 
 ## Run Ledger
 - Repository, harness and installed plugin version: <repo> · <harness> · <version> · <orchestrator model and effort>
 - Risk & complexity: <level and reason>
-- Children: <requested role, observed loads or unknown, model, effort, spawns + continuations or skip reason>
+- Children: <requested role, observed loads or unknown, model, effort, spawns + continuations or skip reason, Docket child run or lead-tracked reason>
 - Rounds: review <n>, Phase 5 <n>
 - Accepted by round: <Action Required / Recommended / Minor counts after deduplication>
 - Verification: <verdict, failures or missing evidence, correction cycles>
