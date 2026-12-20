@@ -262,7 +262,9 @@ Provides a shared lifecycle orchestrator, a rule-guided merge skill, two coding/
 | `eagle-reviewer` | Unified holistic reviewer covering **security**, **simplicity**, and **quality**. Defaults to 1 instance; scales to 2–3 parallel instances splitting surface area or focus only for very large/complex changes. |
 | `atlas-docs` | Reviews docs and specs in parallel with verification when needed. For Low changes confined to docs, skill wording or tests, the general reviewer also covers docs unless the project requires an independent docs reviewer. |
 
-**New in 4.13.0.** On Claude Code, a delegate that owns work (the author and the revisions worker) now gets its own Docket child run and can accept, update and finish it with the handle Docket issues. Reviewers and verifiers stay tracked by the lead.
+**New in 4.13.1.** On Antigravity too, the author and the revisions worker now get their own Docket child run through the handle Docket issues. Reviewers and verifiers stay tracked by the lead.
+
+**4.13.0.** On Claude Code, a delegate that owns work (the author and the revisions worker) now gets its own Docket child run and can accept, update and finish it with the handle Docket issues. Reviewers and verifiers stay tracked by the lead.
 
 **4.12.3.** The OpenCode adapter now says how to call Docket through Code Mode and to pass the task as `item`. The README corrects the OpenCode refresh steps.
 
