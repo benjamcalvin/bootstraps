@@ -93,7 +93,13 @@ For SSH key auth without HTTPS GitHub credentials, use `git+ssh://`:
 opencode plugin add "git+ssh://git@github.com/benjamcalvin/bootstraps.git#main::path:plugins/implement-lifecycle"
 ```
 
-A Git plugin is fetched once and cached under `~/.cache/opencode/npm/`, so a later push to `main` does not reach an existing install. To refresh it, delete the matching `git-bootstraps-*` directory under `~/.cache/opencode/npm/` (the one whose `package.json` names the plugin) and run `opencode service restart` so the background server loads a fresh copy from `main`. `opencode plugin check` does not report Git plugins, and `opencode plugin remove` followed by `opencode plugin add` keeps the cached copy. The `implement` skill checks its installed version against `main` at the start of a run and tells you in one line when it is behind.
+A Git plugin is fetched once and cached under `~/.cache/opencode/npm/`, so a later push to `main` does not reach an existing install. To refresh it, find the one cache directory that holds the plugin, delete only that directory, and restart the background service that `opencode` talks to unless you pass `--standalone`:
+
+```sh
+ls ~/.cache/opencode/npm/git-bootstraps-*/*/node_modules/implement-lifecycle/package.json
+```
+
+The matching path is `~/.cache/opencode/npm/git-bootstraps-<hash>/<timestamp>/node_modules/implement-lifecycle/package.json`. Delete `git-bootstraps-<hash>` for that match (never a `git-bootstraps-*` glob, since the other plugins have their own directories), then run `opencode service restart`. Repeat for each plugin you want refreshed, using its own name in the path. `opencode plugin check` and `opencode plugin update` do not cover Git plugins, and `opencode plugin remove` followed by `opencode plugin add` keeps the cached copy. The `implement` skill checks its installed version against `main` at the start of a run and tells you in one line when it is behind.
 
 Or load from a local checkout directly in `~/.config/opencode/opencode.jsonc` (or a project's `opencode.jsonc`):
 
@@ -256,7 +262,7 @@ Provides a shared lifecycle orchestrator, a rule-guided merge skill, two coding/
 | `eagle-reviewer` | Unified holistic reviewer covering **security**, **simplicity**, and **quality**. Defaults to 1 instance; scales to 2–3 parallel instances splitting surface area or focus only for very large/complex changes. |
 | `atlas-docs` | Reviews docs and specs in parallel with verification when needed. For Low changes confined to docs, skill wording or tests, the general reviewer also covers docs unless the project requires an independent docs reviewer. |
 
-**New in 4.12.3.** OpenCode leads now call Docket through Code Mode with the task as `item`, claim with a checklist and use lead-tracked steps for delegates. The adapter documents refreshing a stale install and a global `AGENTS.md` for Docket guidance.
+**New in 4.12.3.** The OpenCode adapter now says how to call Docket through Code Mode and to pass the task as `item`. The README corrects the OpenCode refresh steps.
 
 **4.12.2.** Antigravity and OpenCode installs are snapshots, so the lead now compares its loaded version with `main` at the start of a run and tells you in one line when it is behind, with the refresh command.
 

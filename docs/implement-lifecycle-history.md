@@ -8,7 +8,7 @@ The history below groups related versions by the problem they addressed. Links p
 
 ## December · Make a run auditable
 
-**4.12.3 · Track OpenCode work.** An audit found OpenCode reading Docket but rarely claiming. OpenCode reaches MCP tools through Code Mode, where `claim_task` with a `key` argument silently claims the next ready task, and its install was a week-old snapshot. The OpenCode adapter now gives the Code Mode call shape, requires `item`, claims with checklist titles and tracks delegates as lead steps, and the README gives refresh steps that work.
+**4.12.3 · Track OpenCode work.** An audit found OpenCode reading Docket but rarely claiming. OpenCode reaches MCP tools through Code Mode, where `claim_task` with a `key` argument silently claims the next ready task, and its install was a week-old snapshot. The OpenCode adapter now gives the Code Mode call shape and requires `item`. The README corrects 4.12.2's refresh advice, since `opencode plugin update` and `check` do not cover Git plugins.
 
 **4.12.2 · Announce stale installs.** An audit found Antigravity running 4.9.0 for a week and OpenCode on a cached copy, because both install a snapshot that nothing refreshes, so the model followed outdated tool names. The Antigravity and OpenCode adapters now compare the loaded version with `main` at the start of a run and tell the user how to refresh, and the README documents the refresh for each.
 
