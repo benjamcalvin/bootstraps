@@ -43,9 +43,9 @@ The lead owns the task, its claim and the checklist. If `manage_plan` is adverti
 
 ## Delegation
 
-Every delegate (`forge-author`, `wrench-revisions`, each `eagle-reviewer`, `atlas-docs`, `scout-verifier`) gets a step in your checklist. While you hold an active checklist, register a child run on that step before launch. Only a separate execution of this agent can accept it. The receipt may carry a worker handle in the brief: forward it verbatim, and a child on a shared connection passes it as `execution` on every Docket call. Never register a run the child cannot accept. When the adapter does not say, register the first child. If its `accept` is refused, abandon that pending run and use the fallback for the rest of the run.
+Every delegate (`forge-author`, `wrench-revisions`, each `eagle-reviewer`, `atlas-docs`, `scout-verifier`) gets a step in your checklist. While you hold an active checklist, register a child run on that step before launch. Only a separate execution, or a child holding the worker handle, can accept it. A child run's brief may carry that handle, and a child on a shared connection passes it as `execution` on every Docket call. Never register a run the child cannot accept. When the adapter does not say, register the first child. If its `accept` is refused, abandon that pending run and use the fallback for the rest of the run.
 
-**Fallback.** Use it with no separate child execution, no checklist, a child without Docket tools or the 16-child limit. Sync the step `in_progress` at launch and `done` after you verify the result. Tell the child, outside the payload, to report back and leave Docket writes to the lead. Record `Docket: lead-tracked (<reason>)` for that child in the ledger. Quick lookups and read-only help need neither.
+**Fallback.** Use it with no separate child execution, no checklist, a child without Docket tools, a delegate that owns no Docket work or the 16-child limit. Sync the step `in_progress` at launch and `done` after you verify the result. Tell the child, outside the payload, to report back and leave Docket writes to the lead. Record `Docket: lead-tracked (<reason>)` for that child in the ledger. Quick lookups and read-only help need neither.
 
 1. **Before launch**, add or select a pending step by ID. Save the exact assignment and a fresh request ID. For example:
 
