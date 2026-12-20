@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `implement-lifecycle` 4.12.2 makes stale Antigravity and OpenCode installs announce themselves: the adapters compare the loaded version with `main` at the start of a run and tell the user how to refresh. The README documents refreshing both installs, which are snapshots.
+- `implement-lifecycle` 4.12.2 makes stale Antigravity and OpenCode installs announce themselves: the adapters compare the loaded version with `main` at the start of a run and tell the user how to refresh. The README documents refreshing both installs, which are snapshots. Installs older than 4.12.2 (such as 4.9.0) do not have the check and need one manual refresh using the README steps.
 - `implement-lifecycle` 4.12.1 tells Claude Code leads never to name sub-agents (named sub-agents' reports can be truncated or lost), to start the check-in timer before ending a turn with a child running, and to stop a finished child's background work with `TaskStop`, so a lost completion cannot let a claim lease expire.
 - `implement-lifecycle` 4.12.0 tracks every delegate in Docket by default: a registered child run where the host gives the child its own execution, otherwise a lead-tracked step. Leads claim with a checklist, sync it in full order and post one progress comment at each phase. Chunk tasks are claimed and completed per PR, and releases never return a merged task to `open`.
 - `implement-lifecycle` 4.11.0 lets a lead register an authorized worker on a pending Docket step, resume by ID and check delegated work before release.
