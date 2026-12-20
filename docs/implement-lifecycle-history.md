@@ -1,12 +1,14 @@
 # Implement Lifecycle in 2026
 
-**Through 4.12.2 · 19 December 2026**
+**Through 4.12.3 · 20 December 2026**
 
 Three questions shaped this year’s changes. Who is responsible for a check? What evidence shows the change works? When is another round of review worth doing?
 
 The history below groups related versions by the problem they addressed. Links point to the changes that introduced each behavior. The [marketplace changelog](../CHANGELOG.md) has the detailed entries.
 
 ## December · Make a run auditable
+
+**4.12.3 · Track OpenCode work.** An audit found OpenCode reading Docket but rarely claiming. OpenCode reaches MCP tools through Code Mode, where `claim_task` with a `key` argument silently claims the next ready task, and its install was a week-old snapshot. The OpenCode adapter now gives the Code Mode call shape, requires `item`, claims with checklist titles and tracks delegates as lead steps, and the README gives refresh steps that work.
 
 **4.12.2 · Announce stale installs.** An audit found Antigravity running 4.9.0 for a week and OpenCode on a cached copy, because both install a snapshot that nothing refreshes, so the model followed outdated tool names. The Antigravity and OpenCode adapters now compare the loaded version with `main` at the start of a run and tell the user how to refresh, and the README documents the refresh for each.
 

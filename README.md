@@ -93,7 +93,7 @@ For SSH key auth without HTTPS GitHub credentials, use `git+ssh://`:
 opencode plugin add "git+ssh://git@github.com/benjamcalvin/bootstraps.git#main::path:plugins/implement-lifecycle"
 ```
 
-A Git plugin is fetched once and cached under `~/.cache/opencode/npm/`, so a later push to `main` does not reach an existing install. To refresh it, run `opencode plugin check` to see whether it is behind, then `opencode plugin update "github:benjamcalvin/bootstraps#main::path:plugins/implement-lifecycle"` (omit the spec to update every outdated package plugin). If the version does not change, run `opencode plugin remove` and `opencode plugin add` with the same spec, or delete the matching `git-bootstraps-*` directory under `~/.cache/opencode/npm/` and restart OpenCode. The `implement` skill checks its installed version against `main` at the start of a run and tells you in one line when it is behind.
+A Git plugin is fetched once and cached under `~/.cache/opencode/npm/`, so a later push to `main` does not reach an existing install. To refresh it, delete the matching `git-bootstraps-*` directory under `~/.cache/opencode/npm/` (the one whose `package.json` names the plugin) and run `opencode service restart` so the background server loads a fresh copy from `main`. `opencode plugin check` does not report Git plugins, and `opencode plugin remove` followed by `opencode plugin add` keeps the cached copy. The `implement` skill checks its installed version against `main` at the start of a run and tells you in one line when it is behind.
 
 Or load from a local checkout directly in `~/.config/opencode/opencode.jsonc` (or a project's `opencode.jsonc`):
 
@@ -256,7 +256,9 @@ Provides a shared lifecycle orchestrator, a rule-guided merge skill, two coding/
 | `eagle-reviewer` | Unified holistic reviewer covering **security**, **simplicity**, and **quality**. Defaults to 1 instance; scales to 2–3 parallel instances splitting surface area or focus only for very large/complex changes. |
 | `atlas-docs` | Reviews docs and specs in parallel with verification when needed. For Low changes confined to docs, skill wording or tests, the general reviewer also covers docs unless the project requires an independent docs reviewer. |
 
-**New in 4.12.2.** Antigravity and OpenCode installs are snapshots, so the lead now compares its loaded version with `main` at the start of a run and tells you in one line when it is behind, with the refresh command.
+**New in 4.12.3.** OpenCode leads now call Docket through Code Mode with the task as `item`, claim with a checklist and use lead-tracked steps for delegates. The adapter documents refreshing a stale install and a global `AGENTS.md` for Docket guidance.
+
+**4.12.2.** Antigravity and OpenCode installs are snapshots, so the lead now compares its loaded version with `main` at the start of a run and tells you in one line when it is behind, with the refresh command.
 
 **4.12.1.** Claude Code leads never name sub-agents, keep the check-in timer running while a child works, and stop a finished child's background work, so a lost report cannot let a claim lease expire.
 
