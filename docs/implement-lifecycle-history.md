@@ -1,12 +1,14 @@
 # Implement Lifecycle in 2026
 
-**Through 4.13.0 · 20 December 2026**
+**Through 4.13.1 · 20 December 2026**
 
 Three questions shaped this year’s changes. Who is responsible for a check? What evidence shows the change works? When is another round of review worth doing?
 
 The history below groups related versions by the problem they addressed. Links point to the changes that introduced each behavior. The [marketplace changelog](../CHANGELOG.md) has the detailed entries.
 
 ## December · Make a run auditable
+
+**4.13.1 · Antigravity delegates own their runs.** Antigravity children also share the lead's Docket execution, and an author child was refused its run. The Antigravity adapter now forwards the worker handle the same way the Claude adapter does.
 
 **4.13.0 · Delegates own their runs.** Claude Code sub-agents share the lead's Docket connection, so they could not accept a child run and the lead tracked all their steps. Docket now issues a worker handle when a child run is registered, and the Claude adapter forwards it to delegates that own work. Delegates that own nothing stay lead-tracked.
 
