@@ -1,12 +1,14 @@
 # Implement Lifecycle in 2026
 
-**Through 4.13.2 · 23 December 2026**
+**Through 4.13.3 · 23 December 2026**
 
 Three questions shaped this year’s changes. Who is responsible for a check? What evidence shows the change works? When is another round of review worth doing?
 
 The history below groups related versions by the problem they addressed. Links point to the changes that introduced each behavior. The [marketplace changelog](../CHANGELOG.md) has the detailed entries.
 
 ## December · Make a run auditable
+
+**4.13.3 · Prevent post-compaction drift and cross-task author reuse.** An audit of long multi-PR runs showed leads dropping ledger markers, `<details>`, canonical fields, and separate review comments after context compaction, and reusing a single `forge-author` child across separate tasks and PRs. `implement` now restricts continuations to the same task or PR, tells leads to re-read the Docket and ledger references after compaction or before a new PR, and pins the required ledger structure and separation from review and verification comments in `run-ledger.md`.
 
 **4.13.2 · Align Codex, Claude, and Docket call shapes.** A cross-harness audit showed Codex registering child runs for read-only reviewers and verifiers, Claude leads omitting `model: "sonnet"` on low- and moderate-risk author spawns and skipping background launch or skill-load receipt checks, and leads across harnesses passing `claim_execution_id` as `execution`. The Codex adapter now mirrors the Claude and Antigravity Docket delegation split, the Claude adapter tightens model, background, and skill-load rules, and the Docket reference spells out UUID `execution` handles and `manage_plan` `accept`/`todos` shapes.
 
