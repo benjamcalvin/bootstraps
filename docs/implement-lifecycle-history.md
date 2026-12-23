@@ -1,12 +1,14 @@
 # Implement Lifecycle in 2026
 
-**Through 4.13.1 · 20 December 2026**
+**Through 4.13.2 · 23 December 2026**
 
 Three questions shaped this year’s changes. Who is responsible for a check? What evidence shows the change works? When is another round of review worth doing?
 
 The history below groups related versions by the problem they addressed. Links point to the changes that introduced each behavior. The [marketplace changelog](../CHANGELOG.md) has the detailed entries.
 
 ## December · Make a run auditable
+
+**4.13.2 · Align Codex, Claude, and Docket call shapes.** A cross-harness audit showed Codex registering child runs for read-only reviewers and verifiers, Claude leads omitting `model: "sonnet"` on low- and moderate-risk author spawns and skipping background launch or skill-load receipt checks, and leads across harnesses passing `claim_execution_id` as `execution`. The Codex adapter now mirrors the Claude and Antigravity Docket delegation split, the Claude adapter tightens model, background, and skill-load rules, and the Docket reference spells out UUID `execution` handles and `manage_plan` `accept`/`todos` shapes.
 
 **4.13.1 · Antigravity delegates own their runs.** Antigravity children also share the lead's Docket execution, and an author child was refused its run. The Antigravity adapter now forwards the worker handle the same way the Claude adapter does.
 

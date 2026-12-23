@@ -6,13 +6,15 @@ Use the Docket MCP tools (`get_context`, `get_item`, `claim_task`, `comment_on_i
 
 ## Call shapes
 
-Copy these shapes with real IDs. Each write that takes a `request_id` gets a fresh one. `comment_on_item` takes `body`, never `comment`. The lease is always 240 minutes.
+Copy these shapes with real IDs. Each write that takes a `request_id` gets a fresh one. `comment_on_item` takes `body`, never `comment`. The lease is always 240 minutes. Leads omit `execution` on their own MCP connection and never pass `get_item`'s 64-hex SHA-256 `claim_execution_id` fingerprint as `execution` — `execution` is strictly a server-issued UUID handle from `claim_task` (`new_execution`) or a worker brief. On worker runs, `manage_plan` `accept` and `finish` always require `item`, and `manage_plan` `todos` takes `steps` of `{title, status}` (never `id`, unlike `sync`).
 
 ```text
 claim_task      {"item":"DKT-12","lease_minutes":240,"plan":["Implement and open the PR","Review and address findings","Verify the candidate","Merge the verified PR"]}
 comment_on_item {"item":"DKT-12","kind":"progress","body":"Round 1: 2 Action Required accepted","extend_lease_minutes":240}
 manage_plan     {"item":"DKT-12","command":{"action":"start","role":"implement","request_id":"start-1","steps":[{"title":"Implement and open the PR"},{"title":"Review and address findings"}]}}
 manage_plan     {"item":"DKT-12","command":{"action":"sync","run":"<run>","revision":3,"request_id":"sync-2","steps":[{"id":"<s1>","status":"done"},{"id":"<s2>","status":"in_progress"},{"id":"<s3>","status":"pending"},{"id":"<s4>","status":"pending"}]}}
+manage_plan     {"item":"DKT-12","command":{"action":"accept","run":"<child>"},"execution":"<uuid>"}
+manage_plan     {"item":"DKT-12","command":{"action":"todos","run":"<child>","steps":[{"title":"Implement and open the PR","status":"in_progress"}]},"execution":"<uuid>"}
 release_task    {"item":"DKT-12","status":"review","result":"<one-line outcome>","details":"<evidence>","delegate_runs":["<child>"]}
 ```
 
@@ -63,7 +65,7 @@ Every delegate (`forge-author`, `wrench-revisions`, each `eagle-reviewer`, `atla
    }
    ```
 
-2. **Hand off once.** Save the child run ID before launch and the host handle on receipt. Outside the payload, forward the exact assignment and the returned worker brief verbatim. The worker reads `get_item({"item":"<KEY>","run":"<child>"})`, then writes only that run with `manage_plan` `accept`, `todos` and `finish`, plus plain `audience: "agent"` comments where the host permits them (a refused comment is expected, not a failure). It returns findings, blockers, the run ID and any refused `accept`. On a refused `accept` (`Only a separate execution of this agent can accept a pending assignment`) it stops Docket writes and continues its work. On return, check for a refusal and switch that step and later delegates to the fallback. It never claims, releases, posts `progress` or questions, edits the parent or passes on the assignment.
+2. **Hand off once.** Save the child run ID before launch and the host handle on receipt. Outside the payload, forward the exact assignment and the returned worker brief verbatim. The worker reads `get_item({"item":"<KEY>","run":"<child>"})`, then writes only that run with `manage_plan` `accept` (always passing `item`), `todos` (`steps` of `{title, status}`, never `id`) and `finish` (always passing `item`), passing the brief's UUID `execution` handle (never `claim_execution_id`), plus plain `audience: "agent"` comments where the host permits them (a refused comment is expected, not a failure). It returns findings, blockers, the run ID and any refused `accept`. On a refused `accept` (`Only a separate execution of this agent can accept a pending assignment`) it stops Docket writes and continues its work. On return, check for a refusal and switch that step and later delegates to the fallback. It never claims, releases, posts `progress` or questions, edits the parent or passes on the assignment.
 3. **Recover by ID.** Replay a lost registration reply with identical input and request ID. Check both host and journal before retrying dispatch. Resume the original worker and run, never launch twice on uncertainty. If launch fails or tools or the brief are missing, confirm the worker cannot still accept, then abandon the unaccepted child before falling back. For accepted work, resume that execution or seek owner reconciliation. If state is unknown, preserve the IDs and report the blocker.
 4. **Verify from leaves up.** Refresh the parent revision after registration. Check the exact child is closed with zero outstanding steps and verify its findings before marking the parent step done. Reconcile abandoned work explicitly. Before every release, including inline merge and parking, check the whole delegated tree and pass completed child IDs for this task in `release_task.delegate_runs` (up to 16). Omit the field when empty. Stop on failed checks. Never retry by dropping IDs.
 
