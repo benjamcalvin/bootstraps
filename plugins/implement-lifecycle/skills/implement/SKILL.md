@@ -42,7 +42,7 @@ Pin balanced models for balanced roles. Use `references/supervision.md` for spar
 
 Read one adapter (`references/adapter-claude.md`, `references/adapter-codex.md`, `references/adapter-opencode.md`, `references/adapter-agy.md`, `references/adapter-pi.md`, or `references/adapter-generic.md`). Bind exact IDs where supported. Verify each child’s load receipt before acceptance (missing = unknown), excluding incidental reads and corrected mismatches; correct wrong loads in place without repeating work. Use a fresh independent reviewer/verifier for child-written code.
 
-Keep state in context, never scratch files; recover handles, model/effort, rounds, timings and risk from events and PR history. After compaction or before starting a new PR in a long session, re-read `references/docket-task.md` (when targeting Docket) and `references/run-ledger.md` before posting ledgers. For `Part of #N`, review/verify only the PR/prompt slice; deferred items cannot fail it.
+Keep state in context, never scratch files; recover handles, model/effort, rounds, timings and risk from events and PR history. After compaction or before a new PR in a long session, re-read `references/docket-task.md` (when targeting Docket), and `references/run-ledger.md` before posting ledgers. For `Part of #N`, review/verify only the PR/prompt slice; deferred items cannot fail it.
 
 ### Writer handoff
 
@@ -121,7 +121,7 @@ Run **Verification** and **Docs Review** **in parallel** with outstanding writer
 
 ### Phase 6: Merge & Finalize
 
-Reuse valid candidate-head results (including Phase 5) where command/environment match. Assign each missing required check once to its owner; continue the writer with `final checks <PR> <head> <commands>` (fresh `wrench-revisions` if absent). Complete agent gates before human handoff; failing gates block merge. Head-changing fixes require revisiting affected review/verification.
+Reuse valid candidate-head results (including Phase 5) where command/environment match. Assign each missing required check once to its owner; for local ones, continue the writer with `final checks <PR> <head> <commands>` (fresh `wrench-revisions` if absent). Complete agent gates before human handoff; failing gates block merge. Head-changing fixes require revisiting affected review/verification.
 
 Evaluate and execute the canonical `merge-pr` skill inline against `<pr-number>`; do not spawn a child for it. Print the run ledger and report the result.
 
