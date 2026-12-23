@@ -8,7 +8,7 @@ The history below groups related versions by the problem they addressed. Links p
 
 ## December · Make a run auditable
 
-**4.13.2 · Align Codex, Claude, and Docket call shapes.** A cross-harness audit showed Codex registering child runs for read-only reviewers and verifiers, Claude omitting `model: "sonnet"` on low- and moderate-risk author spawns, skipping background launch or skill-load receipt checks, and leads passing `claim_execution_id` as `execution`. The Codex adapter now mirrors the Claude and Antigravity Docket delegation split, the Claude adapter tightens model, background, and skill-load rules, and the Docket reference spells out UUID `execution` handles and `manage_plan` `accept`/`todos` shapes.
+**4.13.2 · Align Codex, Claude, and Docket call shapes.** A cross-harness audit showed Codex registering child runs for read-only reviewers and verifiers, Claude leads omitting `model: "sonnet"` on low- and moderate-risk author spawns and skipping background launch or skill-load receipt checks, and leads across harnesses passing `claim_execution_id` as `execution`. The Codex adapter now mirrors the Claude and Antigravity Docket delegation split, the Claude adapter tightens model, background, and skill-load rules, and the Docket reference spells out UUID `execution` handles and `manage_plan` `accept`/`todos` shapes.
 
 **4.13.1 · Antigravity delegates own their runs.** Antigravity children also share the lead's Docket execution, and an author child was refused its run. The Antigravity adapter now forwards the worker handle the same way the Claude adapter does.
 
