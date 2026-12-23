@@ -6,7 +6,7 @@ description: >-
   Triggers: /implement, $implement-lifecycle:implement, implement this, build this feature
 license: MIT
 metadata:
-  version: "4.13.2"
+  version: "4.13.3"
   tags: ["implement", "lifecycle", "review", "tdd"]
   author: benjamcalvin
 ---
@@ -19,11 +19,11 @@ Orchestrate the implementation lifecycle (use the prompt if `$ARGUMENTS` is lite
 $ARGUMENTS
 ```
 
-Record UTC start, criteria, branch, required checks and risk. Leave exploration and reproduction to the author. Assign CI to CI, focused checks to writers and live scenarios to the verifier. Reserve full checks for the stable post-review commit unless required earlier. Never assign suites to reviewers or the verifier or repeat passing checks yourself.
+Record UTC start, criteria, branch, required checks and risk. Author explores and reproduces. Assign CI to CI, focused checks to writers, live scenarios to verifier; reserve full suites for the stable post-review commit unless required earlier. Never assign suites to reviewers/verifier or repeat passing checks.
 
 ## Instructions
 
-Delegate and referee. **Never edit source code, tests, or docs.** Use git/gh and inspect code to verify findings. **Stay focused on the task at hand; do not overthink.** Follow project conventions, avoid speculative requirements, and pause only for ambiguity or escalation. Only you publish to the PR except the verifier's comment.
+Delegate and referee; **never edit source code, tests, or docs.** Use git/gh and inspect code to verify findings. **Stay focused on the task at hand; do not overthink.** Follow project rules, avoid speculative requirements, and pause only for ambiguity/escalation. Only you publish to the PR except the verifier.
 
 ### Harness-neutral delegation
 
@@ -35,14 +35,14 @@ Delegate and referee. **Never edit source code, tests, or docs.** Use git/gh and
 | Review docs | `atlas-docs` | `balanced` |
 | Verify | `scout-verifier` | `balanced` |
 
-Pin the adapter’s balanced model for balanced roles. Follow `references/supervision.md` for sparse checks, never tight polling.
+Pin balanced models for balanced roles. Use `references/supervision.md` for sparse checks, never tight polling.
 
-- Spawn a fresh isolated child (never inheriting orchestrator history) for each new role or reviewer.
-- For fixes, deltas and rechecks, reuse that same subagent rather than spawning a new one unless unavailable.
+- Spawn a fresh isolated child (never inheriting orchestrator history) for each new task, PR, role, or reviewer; never reuse a worker across separate tasks or PRs.
+- For fixes, deltas and rechecks on the **same task/PR**, reuse that same subagent rather than spawning a new one unless unavailable.
 
-Read one adapter (`references/adapter-claude.md`, `references/adapter-codex.md`, `references/adapter-opencode.md`, `references/adapter-agy.md`, `references/adapter-pi.md`, or `references/adapter-generic.md`). Bind the exact ID where supported. Verify the child’s load receipt before acceptance (missing means unknown). Exclude incidental reads and corrected mismatches. Correct wrong loads in place and reassess without repeating work. If the child wrote code, use a fresh independent reviewer or verifier for that work.
+Read one adapter (`references/adapter-claude.md`, `references/adapter-codex.md`, `references/adapter-opencode.md`, `references/adapter-agy.md`, `references/adapter-pi.md`, or `references/adapter-generic.md`). Bind exact IDs where supported. Verify each child’s load receipt before acceptance (missing = unknown), excluding incidental reads and corrected mismatches; correct wrong loads in place without repeating work. Use a fresh independent reviewer/verifier for child-written code.
 
-Keep state in context, never scratch files. Recover child handles, model/effort, rounds, timings and risk from events and PR history. For `Part of #N`, review and verify only the slice described by the PR and prompt. Deferred parent items cannot fail it.
+Keep state in context, never scratch files; recover handles, model/effort, rounds, timings and risk from events and PR history. After compaction or before a new PR in a long session, re-read `references/docket-task.md` (when targeting Docket), and `references/run-ledger.md` before posting ledgers. For `Part of #N`, review/verify only the PR/prompt slice; deferred items cannot fail it.
 
 ### Writer handoff
 
@@ -76,7 +76,7 @@ Rate potential breakage, never by line-count thresholds. When uncertain, default
 
 #### Before Round 1
 
-Rebase on base branch only when entering at Phase 4 or conflicting (`gh pr view` base, `git fetch`, `git rebase`). Mechanical conflict resolution is permitted: fix, run focused tests, `git push --force-with-lease`.
+Rebase on base only when entering at Phase 4 or conflicting (`gh pr view` base, `git fetch`, `git rebase`); resolve mechanical conflicts, run focused tests, `git push --force-with-lease`.
 
 #### Step A: Invoke Reviewers
 
@@ -86,7 +86,7 @@ Check each result for all four headings before Step B. If even one is absent, re
 
 #### Step B: Referee Evaluation
 
-Deduplicate. Record file:line and entry point/input → expected → observed or predicted → decision and smallest remedy. Label predictions. Trace each caller and saved-data contract separately against scope and code before assigning severity. Clarify doubts with reviewers. Accept verified violations of requirements or invariants, including supported caller regressions and promised outcomes still broken in older code. Narrow excessive fixes. Ask what breaks on removal. Keep concrete safeguards. Cut unnecessary additions. Defer unrequested features, independent old defects and "out of delta" notes without another round. Reject unsupported claims and nitpicks.
+Deduplicate. Record file:line, entry point/input, expected → observed or predicted → decision and smallest remedy. Label predictions. Trace each caller and saved-data contract against scope/code before severity. Clarify doubts with reviewers. Accept verified requirement/invariant violations, supported caller regressions and promised outcomes broken in older code. Narrow excessive fixes (ask what breaks on removal), keep concrete safeguards, cut extras. Defer unrequested features, independent old defects and "out of delta" notes without another round. Reject unsupported claims and nitpicks.
 
 #### Step C: Post Consolidated Review
 
@@ -114,20 +114,20 @@ Run **Verification** and **Docs Review** **in parallel** with outstanding writer
   - **Spawn `scout-verifier`** when the PR touches any runnable, visual, data-producing, or user-observable surface: `Payload: <pr-number> risk=<Low|Moderate|High> [failed-scenarios=<names>]` (keep the classified `risk=`; never re-classify).
   - **Skip `scout-verifier`** (record `verify: skipped (no live surface)` for the Run Ledger, and compare PR description claims against `gh pr diff <pr-number>` inline) when the PR has no changed live behavior. Exercise changed skill instructions when they affect what a user or agent can do.
 
-**Resolve Phase 5:** Wait for all applicable results before edits. Refresh stale evidence on head or input changes. Apply Step B to the verifier’s expected and observed effects per entry point. A demonstrated requirement failure stays FAIL until fixed and rechecked. Send failing checks to their writer. Required failures block merge. Fix defects before resuming blocked checks. Accept only concrete doc drift, broken links, missing interface docs or `docs-check` errors from `atlas-docs`.
+**Resolve Phase 5:** Wait for applicable results before edits; refresh stale evidence on head/input changes. Apply Step B to verifier effects per entry point; demonstrated requirement failures stay FAIL until fixed and rechecked. Route failing checks to their writer; fix defects before resuming blocked checks. Required failures block merge. Accept only concrete doc drift, broken links, missing interface docs or `docs-check` errors from `atlas-docs`.
 - **PASS / N/A / skipped & clean docs:** fix any `Claim Mismatches` via `gh pr edit --body-file`, then Phase 6.
 - **FAIL and/or accepted `Action Required` doc findings:** Batch both into **one** inline fix pass via `references/verify-fail-loop.md` (capped at 2 cycles), then recheck failures and refresh any stale verification verdict.
 - **PARTIAL**: Record missing evidence and the prerequisite or owner action. Escalate via `references/owner-request.md` and resume blocked checks when available. Never merge PARTIAL or waive a required gate. A scope change requires documented authorization and fresh verification.
 
 ### Phase 6: Merge & Finalize
 
-Reuse permitted results for the candidate head, command and environment, including Phase 5 checks. Assign each missing required check once to its project-designated owner. For outstanding local checks, continue the writer with `final checks <PR> <head> <commands>` (fresh `wrench-revisions` if none exists). Complete agent-runnable gates before a human handoff. A failing gate blocks merge. If a fix changes the head, revisit affected review and verification before merging.
+Reuse valid candidate-head results (including Phase 5) where command/environment match. Assign each missing required check once to its owner; for local ones, continue the writer with `final checks <PR> <head> <commands>` (fresh `wrench-revisions` if absent). Complete agent gates before human handoff; failing gates block merge. Head-changing fixes require revisiting affected review/verification.
 
 Evaluate and execute the canonical `merge-pr` skill inline against `<pr-number>`; do not spawn a child for it. Print the run ledger and report the result.
 
 ## Run ledger
 
-Record UTC events for PR open, review, verification, ready and merge or stop. On Pi or OpenCode use the optional collector in `references/run-ledger.md` when events are available. Reconcile each check execution against tool events and worker reports, including pre-commit runs and retries. On every terminal path, read `references/run-ledger.md` and print the collapsed run ledger. For a PR, create one marked ledger comment if you have none. Otherwise, update yours by ID, preserving legacy text.
+Record UTC events for PR open, review, verification, ready and merge or stop. On Pi or OpenCode use `references/run-ledger.md`'s collector when events exist. Reconcile checks against tool events and worker reports, including pre-commit runs and retries. On every terminal path, re-read `references/run-ledger.md` and print the collapsed run ledger (preserving markers, `<details>`, and all fields). Create one marked PR ledger comment or update yours by ID, keeping legacy text.
 
 ## Escalation
 
